@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lily's Pony Pals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, gentle: a storybook pet for an 11-year-old.
+   IDEA: a sunny paddock you peek into; it turns to night when the pony sleeps.
+   PICTURE: a big meadow scene with a pony drawn in code, colours you pick.
+   COLOUR and TYPE: sky blue, meadow green, candy pink accent; Fredoka.
+   LAYOUT: title, then the paddock, then care bars and big buttons below. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff4f9,#1e1530);--ink:light-dark(#2b2340,#f6eefc);
+  --card:light-dark(#ffffff,#2b2140);--line:light-dark(#f1dbe8,#3d3058);
+  --pink:#ff5fa8;--soft:light-dark(#ffe3f0,#3a2a50);
+  --coat:#fbf7f2;--mane:#ff6fae}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+#age{margin:0;font-size:17px;opacity:.75}
+
+/* ---------- the paddock scene ---------- */
+.scene{position:relative;height:clamp(260px,min(54vh,72vw),480px);border-radius:28px;overflow:hidden;box-shadow:0 10px 30px #ff5fa830}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.s1{stop-color:#7fcfff}.s2{stop-color:#d9f3ff}
+.night .s1{stop-color:#141a3a}.night .s2{stop-color:#3b3770}
+.hill1{fill:#a4e48a}.hill2{fill:#72cc5f}.post{fill:#c58a59}
+.night .hill1{fill:#3f6e55}.night .hill2{fill:#2f5b45}.night .post{fill:#6e5340}
+.sun,.moon,.stars{transition:opacity .8s}.moon,.stars{opacity:0}
+.night .sun{opacity:0}.night .moon,.night .stars{opacity:1}
+.cloud{fill:#fff;opacity:.9;animation:drift 40s linear infinite}
+.night .cloud{opacity:.15}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(720px)}}
+
+.pbody{stroke:#3a28401f;stroke-width:1.5}
+#pony{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite}
+.coat{fill:var(--coat)}.dk{fill:color-mix(in srgb,var(--coat) 80%,#000)}
+.snout{fill:color-mix(in srgb,var(--coat) 62%,#fff)}.mane{fill:var(--mane)}
+.hoof{fill:#6b5444}.shoe{fill:var(--shoe,#9aa4b0)}.nose{fill:#7a5560}
+@keyframes breathe{50%{transform:scaleY(1.015)}}
+#pony.hop{animation:hop .45s ease-in-out 3}
+@keyframes hop{50%{transform:translateY(-34px)}}
+/* ---------- BREED SHAPES ----------
+   --size: how big the whole pony is (1 = normal)
+   --legs: how long the legs are (1 = normal)
+   --drop: moves the body down to sit on shorter legs (or up for longer ones) */
+.psize{transform-box:fill-box;transform-origin:50% 100%;transform:scale(var(--size,1));transition:transform .5s}
+.plegs{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--legs,1));transition:transform .5s}
+.up{transform:translateY(var(--drop,0px));transition:transform .5s}
+.part{display:none}
+.patches{fill:var(--patch)}.spots{fill:var(--spot)}.feathers{fill:#fff8ee}
+[data-breed=shetland]{--size:.8;--legs:.72;--drop:18px}
+[data-breed=cob]{--size:1.08}
+[data-breed=arabian]{--legs:1.15;--drop:-10px}
+[data-breed=shetland] .fluff,[data-breed=cob] .fluff,[data-breed=cob] .feathers,
+[data-breed=appaloosa] .spots,[data-breed=pinto] .patches,[data-breed=unicorn] .horn,
+[data-breed=arabian] .tailHigh{display:inline}
+[data-breed=arabian] .tailNormal{display:none}
+.breeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+.breeds button{padding:6px 12px;font-weight:600;text-align:left}
+.breeds button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+.lbl{display:block;font-weight:600;font-size:20px;margin-top:16px}
+#breedFact{margin:0;min-height:3em;opacity:.85}
+/* ---------- friends ---------- */
+#friendSpot{stroke:#3a28401f;stroke-width:1.5;cursor:pointer}
+#scene{-webkit-user-select:none;user-select:none}
+#scene.carrying,#scene.carrying *{cursor:grabbing}
+/* the dog's tongue: hidden until you tap the dog, then it pants */
+.tongue{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);transition:transform .15s}
+#friendSpot.tongue-out .tongue{transform:scaleY(1);animation:pant .3s ease-in-out .15s infinite alternate}
+@keyframes pant{from{transform:scaleY(1)}to{transform:scaleY(.75)}}
+.friend{display:none}
+[data-friend=cat] .cat,[data-friend=dog] .dog,[data-friend=donkey] .donkey,[data-friend=goat] .goat{display:inline}
+#fbob{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 2.4s ease-in-out infinite}
+#fbob.hop{animation:hop .4s ease-in-out 2}
+.wag{transform-box:fill-box;transform-origin:100% 100%;animation:wag .4s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.friends{margin-top:20px;padding-top:14px;border-top:2px dashed var(--line)}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.fhead .lbl{margin:0}#heartCount{font-weight:600;color:var(--pink)}
+.flist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.flist button{padding:6px 8px;line-height:1.25;font-weight:600}
+.flist small{display:block;font-weight:400;font-size:14px;opacity:.8}
+.flist button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+.flist button:disabled{opacity:.5;cursor:not-allowed}
+#friendTip{margin:8px 0 0;font-size:15px;opacity:.85}
+@media(max-width:600px){.flist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- shop ---------- */
+.glow{opacity:.25;transition:opacity .8s}.night .glow{opacity:.75}
+.rainbow{opacity:.7;transition:opacity .8s}.night .rainbow{opacity:.12}
+#coinCount{font-weight:600}
+.coin{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:#ffc93c;border:2px solid #e0ab20;vertical-align:-.1em;margin-right:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tabs button{padding:0 14px;min-height:44px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.item{border:2px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.item b{font-weight:600;line-height:1.2}
+.price{font-size:15px;opacity:.8;flex:1}
+.item button{min-height:44px;font-weight:600;margin-top:4px}
+.item button.buy{background:#ffc93c;color:#2b2340;border-color:#e0ab20}
+.item button.buy:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.btns button{white-space:nowrap;padding:0 4px;font-size:15px}
+.badge{position:absolute;left:14px;bottom:14px;z-index:2;background:var(--pink);color:#fff;font-weight:600;padding:4px 14px;border-radius:14px;font-size:15px}
+.item button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+#zzz{font:600 30px Fredoka,sans-serif;fill:#fff;animation:float 2.5s ease-in-out infinite}
+#shock{font:700 46px Fredoka,sans-serif;fill:#ffd23f;stroke:#2b2340;stroke-width:2.5px;paint-order:stroke}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+.bubble{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:2;width:max-content;max-width:88%;
+  background:#fff;color:#2b2340;padding:10px 18px;border-radius:20px;font-size:17px;text-align:center;box-shadow:0 4px 14px #0002}
+.bubble::after{content:"";position:absolute;bottom:-9px;left:58%;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.fx{position:absolute;z-index:3;pointer-events:none;font-size:28px;font-weight:700;animation:rise 1.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-90px) scale(1.4);opacity:0}}
+
+/* ---------- care panel ---------- */
+.panel{margin-top:16px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,26px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+.stat{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;margin:8px 0}
+.track{height:18px;border-radius:9px;background:var(--soft);overflow:hidden}
+.fill{height:100%;border-radius:9px;transition:width .6s}
+.fancyrow{grid-template-columns:6.5em auto minmax(0,1fr);margin-top:12px}
+#fancyWord{font-weight:600}
+.flung{position:absolute;width:80px;height:60px;margin:-30px 0 0 -40px;pointer-events:none;z-index:6}
+.flung.splat{width:220px;height:187px;margin:-94px 0 0 -110px}
+.flung svg{width:100%;height:100%;display:block;overflow:visible}
+.fstars{position:relative;font-size:24px;line-height:1;letter-spacing:2px;color:light-dark(#ead7e3,#4a3d63);white-space:nowrap}
+.fstars::before,.starfill::before{content:"\2605\2605\2605\2605\2605"}
+.starfill{position:absolute;inset:0 auto 0 0;overflow:hidden;color:#ffc93c;width:0;transition:width .6s}
+.fz{font-size:14px;color:#c98a00;font-weight:600}
+.zz{font-size:14px;color:#6c5ce7;font-weight:600}
+.val{text-align:right;font-variant-numeric:tabular-nums;opacity:.8}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:18px;border:2px solid var(--line);background:var(--soft);min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.act{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:600;font-size:18px;transition:transform .1s}
+.act:active{transform:scale(.96)}.act svg{width:34px;height:34px;flex:none}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.act.wide{grid-column:1/-1;justify-content:center}
+/* ---------- rider ---------- */
+#riderSpot{cursor:pointer;stroke:#3a28401f;stroke-width:1.2}
+#riderDlg{max-width:660px;width:calc(100% - 24px);text-align:left;max-height:92vh}
+.rgrid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}
+.rprev{background:linear-gradient(#bfe6ff,#d9f3ff 78%,#8fd17a 78%);border-radius:20px;height:260px;position:sticky;top:0}
+.rprev svg{width:100%;height:100%;display:block}
+.rprev g{stroke:#3a28401f;stroke-width:1}
+.rl{display:block;font-weight:600;font-size:17px;margin:12px 0 4px}
+#riderDlg .sw{margin:4px 0 0;gap:8px}#riderDlg .sw button{width:44px;height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:0 14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+@media(max-width:600px){.rgrid{grid-template-columns:minmax(0,1fr)}.rprev{height:190px;position:static}}
+.ridebtn{background:var(--pink);color:#fff;border-color:var(--pink);font-size:20px}
+/* ---------- dressage ---------- */
+.ridebox{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+.rideinner{max-width:760px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+.ridehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.ridehead h2{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.1}
+.ridehead button{padding:0 16px}
+#arena{display:block;width:100%;height:clamp(170px,26vh,230px);border-radius:22px}
+#judge{font:700 26px Fredoka,sans-serif;fill:#2b2340;stroke:#fff;stroke-width:5px;paint-order:stroke}
+.ridenote{margin:12px 0 0;font-weight:500}
+.tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.tests button{padding:12px 14px;text-align:left;font-weight:600;font-size:19px;line-height:1.25}
+.tests button:disabled{opacity:.5;cursor:not-allowed}
+.tests small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.rideh{font-size:20px;margin:20px 0 8px}
+.hud{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:10px 0 6px;font-weight:600}
+#hudScore{font-size:22px;color:var(--pink);font-variant-numeric:tabular-nums}
+.lanes{position:relative;height:clamp(220px,34vh,340px);border-radius:20px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+.lanes canvas{position:absolute;inset:0;width:100%;height:100%}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.pads button{min-height:68px;font-size:34px;font-weight:700;color:#fff;border:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pads button.hit{filter:brightness(1.2);transform:scale(.95)}
+.scores{width:100%;border-collapse:collapse;font-size:15px}
+.scores th,.scores td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.scores .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scores tr.me td{background:var(--soft);font-weight:600}
+.rosettes{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.rosettes span{display:flex;align-items:center;gap:6px;font-weight:600}
+/* ---------- games menu, abilities, show jumping and poo patrol ---------- */
+.ridehead{flex-wrap:wrap}
+.ridehead span{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gamepick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.gamepick button{padding:14px;text-align:left;font-weight:700;font-size:22px;line-height:1.2;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.gamepick button:hover{border-color:var(--pink)}
+.gamepick small{font-weight:400;font-size:15px;opacity:.85}
+.gamepick .gbest{font-weight:600;font-size:15px;color:var(--pink);margin-top:auto;padding-top:6px}
+@media(max-width:600px){.gamepick{grid-template-columns:minmax(0,1fr)}.gamepick button{min-height:0}}
+.abs{display:flex;flex-wrap:wrap;gap:4px}
+.ab{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.ab-jump{background:#dff1ff;color:#1c6fa8}.ab-luck{background:#ddf7e6;color:#1d7a45}.ab-scoop{background:#f3e6d8;color:#7a4a2a}
+.abil{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.abil>div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.abil p{margin:4px 0 0;font-size:15px}
+.pips{display:inline-flex;gap:4px;vertical-align:middle;margin:0 6px 0 10px}
+.pips i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.pips i.on{background:var(--pink)}
+.startrow{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin:12px 0}
+#rideBox.jumping #arena{height:auto;aspect-ratio:600/220;min-height:170px}
+.jumpbtn{display:block;width:100%;min-height:80px;margin-top:10px;font-size:32px;font-weight:700;color:#fff;background:var(--pink);border:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.jumpbtn.hit{filter:brightness(1.15);transform:scale(.98)}
+.center{text-align:center}
+#scoopWrap{position:relative;overflow:hidden;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+#field{display:block;width:100%;height:clamp(250px,46vh,390px);cursor:pointer}
+.stinkbox{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;max-width:280px}
+.stink{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.stink i{display:block;height:100%;width:0;background:#8bbf4a;transition:width .2s,background .2s}
+.gmsg{font:700 34px Fredoka,sans-serif;fill:#2b2340;stroke:#fff;stroke-width:6px;paint-order:stroke}
+.gfx{font:700 20px Fredoka,sans-serif;stroke:#fff;stroke-width:4px;paint-order:stroke}
+.result{text-align:center;padding-top:10px}
+.result .big{font-size:56px;font-weight:700;line-height:1;margin:6px 0;color:var(--pink)}
+.result p{margin:6px 0}.result .row button{padding:0 20px;min-height:48px;font-weight:600}
+@media(max-width:600px){.tests{grid-template-columns:minmax(0,1fr)}}
+.act .sub{display:block;font-size:14px;font-weight:400;line-height:1.2}
+.act span{line-height:1.2;text-align:left}
+.poo{cursor:pointer}
+.stink{animation:float 2s ease-in-out infinite}
+.fly{animation:buzz 1.2s linear infinite}
+.twinkle{animation:twinkle 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes buzz{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.small{background:none;border:0;min-height:44px;padding:0 6px;text-decoration:underline;opacity:.7;font-size:15px}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:15px;opacity:.9}
+
+/* ---------- adopt form ---------- */
+label.big{display:block;font-weight:600;font-size:20px;margin:0 0 6px}
+input[type=text]{font:inherit;font-size:20px;width:100%;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
+.sw button{width:48px;height:48px;border-radius:50%;border:3px solid #0002;padding:0}
+.sw button[aria-pressed=true]{outline:4px solid var(--pink);outline-offset:2px}
+.go{background:var(--pink);color:#fff;border:0;font-weight:700;font-size:21px;padding:10px 28px;margin-top:4px}
+dialog{border:0;border-radius:24px;padding:24px;background:var(--card);color:var(--ink);max-width:340px;text-align:center}
+dialog::backdrop{background:#2b234080}
+.row{display:flex;gap:10px;justify-content:center;margin-top:14px}.row button{padding:0 20px}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.help{padding:0 16px;font-weight:600;background:var(--card)}
+#helpDlg,#farrierDlg{max-width:620px;width:calc(100% - 24px);max-height:86vh;text-align:left;padding:0}
+#farrierDlg .items{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.helphead{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:18px 22px 10px;border-bottom:2px solid var(--line)}
+.helphead h2{margin:0;font-size:28px;line-height:1.1}.helphead button{padding:0 16px}
+#helpBody{padding:6px 22px 22px}
+#helpBody h3{font-size:20px;margin:20px 0 6px;color:var(--pink)}
+#helpBody p,#helpBody li{margin:4px 0;font-size:16px}
+#helpBody ul{padding-left:20px;margin:4px 0}
+.tip{background:var(--soft);border-radius:16px;padding:10px 14px;margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.bubble{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1 id="title">Lily's Pony Pals</h1><div class="hd"><p id="age">A pony is waiting for you</p><button class="help" id="helpBtn">How to play</button></div></header>
+
+<section class="scene" id="scene">
+  <div class="bubble" id="bubble">Hello! Will you give me a name?</div>
+  <div class="badge" id="pvBadge" hidden>Preview</div>
+  <svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice" aria-label="Your pony in its paddock">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+      <path id="fe" d="M-5 0 Q-11 8 -6 14 Q-12 20 -5 27 H23 Q30 20 24 14 Q29 8 23 0 Q9 6 -5 0Z"/></defs>
+    <rect width="600" height="340" fill="url(#sky)"/>
+    <g class="stars" fill="#fff"><circle cx="60" cy="40" r="2"/><circle cx="140" cy="80" r="1.5"/><circle cx="220" cy="30" r="2"/><circle cx="330" cy="60" r="1.5"/><circle cx="400" cy="25" r="2"/><circle cx="560" cy="120" r="1.5"/><circle cx="30" cy="120" r="1.5"/><circle cx="280" cy="110" r="1.2"/></g>
+    <circle class="sun" cx="510" cy="70" r="36" fill="#ffe066"/>
+    <g class="moon"><circle cx="510" cy="70" r="28" fill="#fff3b0"/><circle cx="523" cy="61" r="24" fill="#141a3a"/></g>
+    <g class="cloud"><ellipse cx="60" cy="60" rx="38" ry="16"/><ellipse cx="85" cy="50" rx="26" ry="18"/></g>
+    <g class="cloud" style="animation-delay:-22s"><ellipse cx="40" cy="110" rx="30" ry="12"/><ellipse cx="60" cy="102" rx="20" ry="14"/></g>
+    <g data-item="decor-rainbow" id="rainbow" class="rainbow" fill="none" stroke-width="10"></g>
+    <path class="hill1" d="M0 220 Q120 160 260 205 T600 190 V340 H0Z"/>
+    <!-- STABLES (only the one you're using shows) -->
+    <g data-item="stable-rusty">
+      <rect x="45" y="152" width="100" height="68" fill="#9a8a7e"/>
+      <path d="M53 152v68M61 152v68M69 152v68M77 152v68M85 152v68M93 152v68M101 152v68M109 152v68M117 152v68M125 152v68M133 152v68M141 152v68" stroke="#857568" stroke-width="2"/>
+      <g fill="#c0602a" opacity=".75"><ellipse cx="62" cy="200" rx="10" ry="7"/><ellipse cx="130" cy="168" rx="8" ry="10"/><ellipse cx="100" cy="214" rx="14" ry="5"/></g>
+      <path d="M36 160 L154 142 L156 150 L38 168Z" fill="#7d6a5e"/>
+      <g fill="#c0602a"><circle cx="78" cy="157" r="4"/><circle cx="128" cy="149" r="3"/></g>
+      <rect x="80" y="176" width="28" height="44" fill="#5e4e44" transform="rotate(6 94 198)"/>
+      <path d="M118 188 l9 -4 l3 9 l-10 3Z" fill="#2b2340" opacity=".6"/>
+      <rect x="54" y="172" width="18" height="6" fill="#b07a4f" transform="rotate(-12 63 175)"/>
+    </g>
+    <g data-item="stable-shed">
+      <rect x="45" y="150" width="105" height="70" fill="#b07a4f"/>
+      <path d="M45 165 H150 M45 180 H150 M45 195 H150" stroke="#8a5a3a" stroke-width="1.5"/>
+      <path d="M35 153 L97 116 L160 153Z" fill="#7a4a2a"/>
+      <rect x="82" y="175" width="30" height="45" fill="#6b3f22"/>
+    </g>
+    <g data-item="stable-painted">
+      <rect x="40" y="146" width="114" height="74" fill="#8ecae6"/>
+      <path d="M40 161 H154 M40 176 H154 M40 191 H154 M40 206 H154" stroke="#7bb6d2" stroke-width="1.5"/>
+      <path d="M30 149 L97 110 L164 149Z" fill="#e76f51"/>
+      <path d="M30 149 L97 110 L164 149" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="80" y="170" width="34" height="50" fill="#fff"/><rect x="84" y="174" width="26" height="46" fill="#f4a3c0"/>
+      <path d="M84 196 H110" stroke="#fff" stroke-width="3"/>
+      <g><rect x="50" y="160" width="22" height="18" fill="#fff"/><rect x="53" y="163" width="16" height="12" fill="#d9f3ff"/>
+         <rect x="122" y="160" width="22" height="18" fill="#fff"/><rect x="125" y="163" width="16" height="12" fill="#d9f3ff"/></g>
+      <g fill="#b07a4f"><rect x="48" y="178" width="26" height="6" rx="2"/><rect x="120" y="178" width="26" height="6" rx="2"/></g>
+      <g fill="#ff5fa8"><circle cx="53" cy="177" r="3"/><circle cx="67" cy="177" r="3"/><circle cx="125" cy="177" r="3"/><circle cx="139" cy="177" r="3"/></g>
+      <g fill="#ffd23f"><circle cx="60" cy="176" r="3"/><circle cx="132" cy="176" r="3"/></g>
+    </g>
+    <g data-item="stable-barn">
+      <rect x="25" y="130" width="140" height="90" fill="#c8413b"/>
+      <path d="M15 133 L38 102 L95 82 L152 102 L175 133Z" fill="#6e2b2b"/>
+      <rect x="85" y="106" width="20" height="16" fill="#fff"/>
+      <rect x="70" y="160" width="50" height="60" fill="#a8322d" stroke="#fff" stroke-width="3"/>
+      <path d="M70 160 L120 220 M120 160 L70 220" stroke="#fff" stroke-width="3"/>
+    </g>
+    <g data-item="stable-fancy">
+      <rect x="15" y="130" width="160" height="90" fill="#f7f3ea"/>
+      <path d="M5 133 L95 100 L185 133Z" fill="#3f6fb0"/>
+      <rect x="85" y="80" width="20" height="24" fill="#f7f3ea"/>
+      <path d="M80 82 L95 64 L110 82Z" fill="#3f6fb0"/>
+      <path d="M95 64 V52 M89 55 H101" stroke="#4a4a55" stroke-width="2"/>
+      <circle cx="95" cy="118" r="8" fill="#fff" stroke="#3f6fb0" stroke-width="2"/><path d="M95 118 V112 M95 118 H99" stroke="#2b2340" stroke-width="1.5"/>
+      <g fill="#6aa0d8"><rect x="28" y="160" width="32" height="60"/><rect x="79" y="160" width="32" height="60"/><rect x="130" y="160" width="32" height="60"/></g>
+      <path d="M28 188 H60 M79 188 H111 M130 188 H162" stroke="#f7f3ea" stroke-width="3"/>
+    </g>
+    <g data-item="stable-palace">
+      <rect x="30" y="120" width="130" height="100" fill="#ffd6ea"/>
+      <g fill="#ffd6ea"><rect x="30" y="110" width="14" height="12"/><rect x="52" y="110" width="14" height="12"/><rect x="74" y="110" width="14" height="12"/><rect x="96" y="110" width="14" height="12"/><rect x="118" y="110" width="14" height="12"/><rect x="146" y="110" width="14" height="12"/></g>
+      <rect x="8" y="95" width="32" height="125" fill="#ffc2df"/><rect x="150" y="95" width="32" height="125" fill="#ffc2df"/>
+      <path d="M4 97 L24 58 L44 97Z M146 97 L166 58 L186 97Z" fill="#a66bff"/>
+      <path d="M24 58 V44 M166 58 V44" stroke="#4a4a55" stroke-width="2"/>
+      <path d="M24 44 L36 48 L24 52Z M166 44 L178 48 L166 52Z" fill="#ff5fa8"/>
+      <path d="M73 220 V184 Q95 158 117 184 V220Z" fill="#8a4fd8"/>
+      <g fill="#ffd86b"><circle cx="24" cy="125" r="5"/><circle cx="166" cy="125" r="5"/><circle cx="62" cy="150" r="5"/><circle cx="128" cy="150" r="5"/></g>
+      <path d="M95 150 l-8 -8 a5 5 0 0 1 8 -5 a5 5 0 0 1 8 5Z" fill="#ff5fa8"/>
+    </g>
+    <!-- THE ROYAL PONY PALACE: ivory marble, gold trim, purple domes and a golden crown -->
+    <g data-item="stable-royal">
+      <!-- side towers with onion domes and flags -->
+      <g fill="#fff4e0" stroke="#e8d8b8" stroke-width="1"><rect x="0" y="126" width="34" height="94"/><rect x="162" y="126" width="34" height="94"/></g>
+      <g fill="#e6b422"><rect x="-2" y="121" width="38" height="6" rx="2"/><rect x="160" y="121" width="38" height="6" rx="2"/><rect x="0" y="152" width="34" height="3"/><rect x="162" y="152" width="34" height="3"/></g>
+      <path d="M-1 122 Q-1 107 17 95 Q35 107 35 122Z M161 122 Q161 107 179 95 Q197 107 197 122Z" fill="#6a2fb5"/>
+      <path d="M17 95 V122 M9 121 Q10 106 17 95 M25 121 Q24 106 17 95 M179 95 V122 M171 121 Q172 106 179 95 M187 121 Q186 106 179 95" stroke="#ffd166" stroke-width="1.5" fill="none"/>
+      <path d="M5 114 Q7 106 13 100 M167 114 Q169 106 175 100" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>
+      <g fill="#ffc93c"><circle cx="17" cy="93" r="3"/><circle cx="179" cy="93" r="3"/></g>
+      <path d="M17 91 V77 M179 91 V77" stroke="#b8860b" stroke-width="1.5"/>
+      <path d="M17 77 L32 81 L17 86Z M179 77 L194 81 L179 86Z" fill="#7b2cbf"/>
+      <path d="M19 80 L26 81.5 L19 83Z M181 80 L188 81.5 L181 83Z" fill="#ffd166"/>
+      <!-- tower windows and royal banners -->
+      <g fill="#ffe9a8" stroke="#e6b422" stroke-width="1.5"><path d="M11 147 V138 a6 6 0 0 1 12 0 V147Z"/><path d="M173 147 V138 a6 6 0 0 1 12 0 V147Z"/></g>
+      <g fill="#7b2cbf"><path d="M8 160 H26 V190 L17 184 L8 190Z"/><path d="M170 160 H188 V190 L179 184 L170 190Z"/></g>
+      <g fill="#ffd166"><path d="M12 175 V168 L14.5 171 L17 166 L19.5 171 L22 168 V175Z"/><path d="M174 175 V168 L176.5 171 L179 166 L181.5 171 L184 168 V175Z"/></g>
+      <path d="M8 160 H26 M170 160 H188" stroke="#e6b422" stroke-width="2"/>
+      <!-- the big dome with gold ribs, and a crown on top -->
+      <rect x="64" y="119" width="68" height="24" fill="#fff4e0" stroke="#e8d8b8" stroke-width="1"/>
+      <rect x="60" y="115" width="76" height="6" rx="2" fill="#e6b422"/>
+      <g fill="#ffe9a8" stroke="#e6b422" stroke-width="1.5"><circle cx="80" cy="130" r="4.5"/><circle cx="98" cy="130" r="4.5"/><circle cx="116" cy="130" r="4.5"/></g>
+      <path d="M61 116 Q61 97 98 89 Q135 97 135 116Z" fill="#6a2fb5"/>
+      <path d="M98 89 V116 M98 89 Q80 98 78 116 M98 89 Q116 98 118 116" stroke="#ffd166" stroke-width="2" fill="none"/>
+      <path d="M70 110 Q73 101 84 95" stroke="#fff" stroke-width="3.5" opacity=".3" fill="none" stroke-linecap="round"/>
+      <path d="M83 91 L82 77 L90 83 L98 70 L106 83 L114 77 L113 91Z" fill="#ffc93c" stroke="#c99000" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="82" y="87" width="32" height="5" rx="1.5" fill="#e6a800"/>
+      <g fill="#ffc93c" stroke="#c99000" stroke-width="1"><circle cx="82" cy="76" r="2.2"/><circle cx="98" cy="69" r="2.5"/><circle cx="114" cy="76" r="2.2"/></g>
+      <circle cx="98" cy="82" r="2.8" fill="#e63946"/><circle cx="90" cy="85.5" r="1.8" fill="#3a86ff"/><circle cx="106" cy="85.5" r="1.8" fill="#2ec4b6"/>
+      <!-- the great hall, with a balustrade along the roof -->
+      <rect x="34" y="146" width="128" height="74" fill="#fffaf0" stroke="#e8d8b8" stroke-width="1"/>
+      <g fill="#fffaf0" stroke="#e8d8b8" stroke-width="1"><rect x="32" y="133" width="132" height="4"/>
+        <rect x="36" y="136" width="5" height="6"/><rect x="47" y="136" width="5" height="6"/><rect x="144" y="136" width="5" height="6"/><rect x="155" y="136" width="5" height="6"/></g>
+      <rect x="30" y="141" width="136" height="7" rx="2" fill="#e6b422"/>
+      <!-- marble columns with gold tops -->
+      <g fill="#fff" stroke="#e0d2b4" stroke-width="1"><rect x="40" y="150" width="8" height="64"/><rect x="70" y="150" width="8" height="64"/><rect x="118" y="150" width="8" height="64"/><rect x="148" y="150" width="8" height="64"/></g>
+      <g fill="#e6b422"><rect x="38" y="147" width="12" height="4" rx="1"/><rect x="68" y="147" width="12" height="4" rx="1"/><rect x="116" y="147" width="12" height="4" rx="1"/><rect x="146" y="147" width="12" height="4" rx="1"/></g>
+      <!-- arched windows with purple curtains -->
+      <g fill="#ffe9a8" stroke="#e6b422" stroke-width="2"><path d="M52 200 V170 a7 7 0 0 1 14 0 V200Z"/><path d="M130 200 V170 a7 7 0 0 1 14 0 V200Z"/></g>
+      <g fill="#7b2cbf"><path d="M53 166 Q53 180 57 200 H53Z M65 166 Q65 180 61 200 H65Z"/><path d="M131 166 Q131 180 135 200 H131Z M143 166 Q143 180 139 200 H143Z"/></g>
+      <!-- the crest above the door -->
+      <path d="M78 168 L98 151 L118 168Z" fill="#fff4e0" stroke="#e6b422" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M92 155 H104 V160 Q104 165 98 167 Q92 165 92 160Z" fill="#7b2cbf" stroke="#ffd166" stroke-width="1.3"/>
+      <path d="M98 163 l-3 -3 a1.8 1.8 0 0 1 3 -2 a1.8 1.8 0 0 1 3 2Z" fill="#ffd166"/>
+      <!-- the golden gates -->
+      <path d="M83 214 V185 A15 15 0 0 1 113 185 V214Z" fill="#3b1a6b" stroke="#e6b422" stroke-width="3"/>
+      <path d="M88 214 V180 M93 214 V173 M98 214 V171 M103 214 V173 M108 214 V180 M84 198 H112" stroke="#ffc93c" stroke-width="1.8"/>
+      <circle cx="98" cy="189" r="4.5" fill="none" stroke="#ffc93c" stroke-width="1.8"/>
+      <!-- steps and the red carpet -->
+      <rect x="74" y="213" width="48" height="3" fill="#efe6d6"/><rect x="70" y="216" width="56" height="4" fill="#e3d8c4"/>
+      <path d="M88 214 H108 L112 220 H84Z" fill="#c1121f"/><path d="M88 214 L84 220 M108 214 L112 220" stroke="#ffc93c" stroke-width="1.2"/>
+      <!-- royal topiary in golden pots by the towers -->
+      <g fill="#e6b422"><path d="M10 220 l2 -9 h10 l2 9Z"/><path d="M172 220 l2 -9 h10 l2 9Z"/></g>
+      <g fill="#3a8f4a"><circle cx="17" cy="204" r="8"/><circle cx="179" cy="204" r="8"/></g>
+      <!-- twinkling sparkles -->
+      <g fill="#fff6c2" class="twinkle">
+        <path d="M66 84 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z"/>
+        <path d="M150 100 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z"/>
+      </g>
+      <g fill="#fff6c2" class="twinkle" style="animation-delay:-1s">
+        <path d="M124 74 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z"/>
+        <path d="M44 104 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z"/>
+      </g>
+    </g>
+    <g class="post"><rect x="20" y="200" width="8" height="48"/><rect x="90" y="196" width="8" height="52"/><rect x="160" y="200" width="8" height="48"/><rect x="430" y="196" width="8" height="52"/><rect x="500" y="198" width="8" height="50"/><rect x="570" y="196" width="8" height="52"/><rect x="0" y="210" width="175" height="7" rx="3"/><rect x="0" y="228" width="175" height="7" rx="3"/><rect x="425" y="210" width="175" height="7" rx="3"/><rect x="425" y="228" width="175" height="7" rx="3"/></g>
+    <g data-item="decor-bunting" id="bunting"></g>
+    <g data-item="decor-lanterns" id="lanterns"></g>
+    <path class="hill2" d="M0 262 Q150 236 300 256 T600 250 V340 H0Z"/>
+    <!-- DECORATIONS -->
+    <g data-item="decor-hay" fill="#e9c45a" stroke="#c9a03a" stroke-width="1.5">
+      <rect x="446" y="238" width="44" height="26" rx="6"/><rect x="488" y="238" width="44" height="26" rx="6"/><rect x="467" y="213" width="44" height="26" rx="6"/>
+      <path d="M458 238 v26 M478 238 v26 M500 238 v26 M520 238 v26 M479 213 v26 M499 213 v26" fill="none"/>
+    </g>
+    <g data-item="decor-trough">
+      <rect x="372" y="292" width="62" height="18" rx="3" fill="#8b6a4a"/><rect x="376" y="288" width="54" height="6" rx="3" fill="#5ec8ff"/>
+      <rect x="376" y="308" width="6" height="10" fill="#6b5040"/><rect x="424" y="308" width="6" height="10" fill="#6b5040"/>
+    </g>
+    <g data-item="decor-flowers" id="flowerbed"></g>
+    <g fill="#fff"><circle cx="60" cy="300" r="4"/><circle cx="120" cy="320" r="4"/><circle cx="520" cy="296" r="4"/></g>
+    <g fill="#ff8fc4"><circle cx="90" cy="285" r="4"/><circle cx="470" cy="318" r="4"/><circle cx="560" cy="310" r="4"/></g>
+    <!-- YOUR RIDER, who visits the paddock now and then (drawn by the code) -->
+    <g id="riderSpot" style="display:none"><g id="riderBody"></g></g>
+    <!-- POOS (drawn by the code) -->
+    <g id="poos"></g>
+    <!-- THE PONY. Parts with class "part" only show up for certain breeds (see the CSS "BREED SHAPES") -->
+    <!-- "ponyMove" is moved around by the code at the bottom so the pony can walk -->
+    <g id="ponyMove" transform="translate(152,88)">
+    <ellipse cx="148" cy="224" rx="105" ry="12" fill="#0002"/>
+    <g id="size" class="psize">
+      <g id="pony" class="pbody">
+        <g class="up">
+          <path class="mane tailNormal" d="M80 128 C40 132 34 170 44 196 C48 208 40 220 30 226 C62 226 76 200 72 178 C71 160 78 148 88 142 Z"/>
+          <path class="mane part tailHigh" d="M84 132 C62 104 36 114 34 140 C30 162 42 182 34 204 C58 190 58 162 62 148 C68 138 80 140 92 144 Z"/>
+          <path class="mane part fluff" d="M82 124 C28 124 20 176 34 202 C40 214 28 226 20 234 C66 234 82 204 78 180 C78 160 82 148 92 142 Z"/>
+        </g>
+        <!-- four legs: each one swings when walking (data-x is where it joins the body) -->
+        <g id="legs" class="plegs">
+          <g class="leg" data-x="102"><rect class="dk" x="94" y="160" width="17" height="62" rx="8"/><rect class="hoof" x="94" y="212" width="17" height="11" rx="4"/><rect class="shoe" x="94" y="221" width="17" height="3.5" rx="1.5"/><use class="part feathers" href="#fe" x="94" y="198"/></g>
+          <g class="leg" data-x="180"><rect class="dk" x="172" y="160" width="17" height="62" rx="8"/><rect class="hoof" x="172" y="212" width="17" height="11" rx="4"/><rect class="shoe" x="172" y="221" width="17" height="3.5" rx="1.5"/><use class="part feathers" href="#fe" x="172" y="198"/></g>
+          <g class="leg" data-x="119"><rect class="coat" x="110" y="160" width="18" height="64" rx="8"/><rect class="hoof" x="110" y="214" width="18" height="11" rx="4"/><rect class="shoe" x="110" y="223" width="18" height="3.5" rx="1.5"/><use class="part feathers" href="#fe" x="110" y="200"/></g>
+          <g class="leg" data-x="197"><rect class="coat" x="188" y="160" width="18" height="64" rx="8"/><rect class="hoof" x="188" y="214" width="18" height="11" rx="4"/><rect class="shoe" x="188" y="223" width="18" height="3.5" rx="1.5"/><use class="part feathers" href="#fe" x="188" y="200"/></g>
+        </g>
+        <g class="up">
+        <ellipse class="coat" cx="145" cy="148" rx="72" ry="44"/>
+        <!-- the neck (class "nk" bends down when grazing) -->
+        <g class="nk">
+          <path class="coat" d="M178 130 C186 100 196 82 206 66 L238 80 C228 104 220 130 214 156 Z"/>
+          <ellipse class="part patches" stroke="none" cx="208" cy="112" rx="8" ry="16" transform="rotate(20 208 112)"/>
+        </g>
+        <g class="part patches" stroke="none"><ellipse cx="165" cy="138" rx="22" ry="15" transform="rotate(-15 165 138)"/><ellipse cx="112" cy="158" rx="16" ry="13"/></g>
+        <g class="part spots" stroke="none"><circle cx="95" cy="135" r="4"/><circle cx="106" cy="150" r="5"/><circle cx="88" cy="152" r="3.5"/><circle cx="112" cy="128" r="3"/><circle cx="124" cy="143" r="4"/><circle cx="98" cy="167" r="3.5"/><circle cx="84" cy="138" r="3"/><circle cx="118" cy="162" r="3"/><circle cx="135" cy="132" r="2.5"/></g>
+        <!-- SADDLE: colours come from the shop list; extras only show for some saddles -->
+        <g data-item="anysaddle">
+          <path d="M114 108 Q148 98 182 106 L184 146 Q150 154 112 146 Z" style="fill:var(--pad)"/>
+          <path data-item="saddle-pink" d="M114 108 Q148 98 182 106 L184 146 Q150 154 112 146 Z" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <g data-item="saddle-starry" fill="#ffd86b" stroke="none"><circle cx="124" cy="136" r="2.5"/><circle cx="172" cy="137" r="2.5"/><circle cx="148" cy="143" r="2"/><circle cx="160" cy="132" r="1.6"/><circle cx="136" cy="132" r="1.6"/></g>
+          <path data-item="saddle-royal" d="M112 146 Q150 154 184 146" fill="none" stroke="#d4a017" stroke-width="4"/>
+          <rect x="144" y="126" width="8" height="56" rx="3" fill="#6b4430"/>
+          <path d="M140 181 h16 l-2 9 h-12 Z" fill="#b8bec6"/>
+          <path d="M118 116 Q115 100 128 104 L130 112Z M174 110 Q180 97 188 105 L180 112Z" style="fill:var(--seat)"/>
+          <path d="M120 112 Q148 102 178 108 Q182 122 172 128 Q148 132 124 128 Q116 122 120 112Z" style="fill:var(--seat)"/>
+          <g data-item="saddle-royal" stroke="none"><circle cx="134" cy="139" r="3" fill="#4cc9f0"/><circle cx="160" cy="141" r="3.4" fill="#ff5fa8"/><circle cx="172" cy="138" r="2.6" fill="#4cc9f0"/></g>
+        </g>
+        <!-- the head (also class "nk", so it bends down with the neck) -->
+        <g class="nk">
+        <ellipse class="coat" cx="228" cy="76" rx="30" ry="24" transform="rotate(18 228 76)"/>
+        <ellipse class="snout" cx="252" cy="94" rx="20" ry="15" transform="rotate(18 252 94)"/>
+        <ellipse class="nose" cx="262" cy="91" rx="2.6" ry="2"/>
+        <path class="coat" d="M207 60 L212 31 L227 54 Z"/><path fill="#ffb3cc" d="M212 54 L214 40 L221 53Z"/>
+        <path class="mane" d="M214 46 C196 52 188 70 190 86 C178 98 176 116 182 134 C172 142 170 152 176 160 C190 146 194 128 198 112 C206 96 212 80 222 62 Z"/>
+        <path class="mane part fluff" d="M216 40 C188 42 176 66 180 86 C164 98 164 120 170 138 C158 146 158 162 168 170 C190 152 196 130 200 112 C208 96 214 80 226 62 Z"/>
+        <g class="part horn"><path d="M224 51 L246 12 L237 55 Z" fill="#ffd86b"/><path d="M228 44 L238 40 M231 36 L241 31 M234 28 L243 23" stroke="#e0a83a" stroke-width="2"/></g>
+        <path class="mane" d="M213 50 C226 41 241 46 245 57 C235 54 227 58 222 67 Z"/>
+        <path class="mane part fluff" d="M209 49 C222 34 248 38 251 58 C239 52 229 58 222 70 Z"/>
+        <!-- HATS AND BOWS -->
+        <g data-item="hat-bow" stroke="none"><path d="M198 60 l-5 12 M202 60 l5 12" stroke="#ff5fa8" stroke-width="3"/><path d="M200 56 L186 46 L188 66Z M200 56 L214 46 L212 66Z" fill="#ff5fa8"/><circle cx="200" cy="56" r="4.5" fill="#d93f86"/></g>
+        <g data-item="hat-flowers" id="crown" stroke="none"></g>
+        <g data-item="hat-tiara" stroke="none"><path d="M211 50 L216 37 L222 46 L229 30 L236 45 L242 37 L247 52 Q229 44 211 50Z" fill="#ffd86b" stroke="#d4a017" stroke-width="1.2"/><circle cx="229" cy="40" r="3.2" fill="#ff5fa8"/><circle cx="217" cy="44" r="1.8" fill="#4cc9f0"/><circle cx="241" cy="44" r="1.8" fill="#4cc9f0"/></g>
+        <circle cx="240" cy="88" r="6" fill="#ff8fb8" opacity=".5" stroke="none"/>
+        <g id="eyeOpen" stroke="none"><circle cx="227" cy="71" r="6.5" fill="#2b2340"/><circle cx="229.5" cy="68.5" r="2.2" fill="#fff"/></g>
+        <path id="eyeShut" d="M220 72 Q227 78 234 72" fill="none" stroke="#2b2340" stroke-width="3" stroke-linecap="round" hidden/>
+        <g id="eyeShock" stroke="none" hidden><circle cx="227" cy="70" r="8.5" fill="#fff" stroke="#2b2340" stroke-width="2"/><circle cx="227" cy="70" r="3.5" fill="#2b2340"/></g>
+        <path id="mouth" fill="none" stroke="#2b2340" stroke-width="2.5" stroke-linecap="round"/>
+        <path id="tear" d="M226 80 q-4 7 0 9 q4 -2 0 -9Z" fill="#5ec8ff" stroke="none" hidden/>
+        </g>
+        <g id="dirt" fill="#8a5a3a" stroke="none"><circle cx="118" cy="140" r="9"/><circle cx="160" cy="166" r="7"/><circle cx="116" cy="196" r="5"/><circle cx="196" cy="132" r="6"/><circle cx="135" cy="120" r="4"/></g>
+        </g>
+      </g>
+    </g>
+    <!-- a tuft of grass that appears when the pony grazes -->
+    <path id="tuft" opacity="0" fill="#4fae45" stroke="none" d="M236 228 l4 -15 l3 12 l4 -17 l3 17 l4 -13 l3 13 l4 -15 l2 18Z"/>
+    </g>
+    <!-- THE FARRIER, who visits when you call them (drawn by the code) -->
+    <g id="farrierSpot" style="display:none;stroke:#3a28401f;stroke-width:1.2"><g id="farrierBody"></g></g>
+    <!-- THE FRIENDS. Only the one in the paddock is shown. The code moves "friendSpot" so it can walk -->
+    <g id="friendSpot" transform="translate(300,326)"><g id="fbob">
+      <g class="friend cat">
+        <ellipse cx="0" cy="0" rx="22" ry="5" fill="#0002" stroke="none"/>
+        <path d="M12 -6 Q34 -8 30 -28 Q29 -34 25 -30 Q28 -14 10 -12Z" fill="#f4a259"/>
+        <ellipse cx="0" cy="-17" rx="16" ry="17" fill="#f4a259"/><ellipse cx="0" cy="-13" rx="9" ry="11" fill="#ffe2c4"/>
+        <path d="M-12 -45 L-10 -61 L-1 -52Z M12 -45 L10 -61 L1 -52Z" fill="#f4a259"/>
+        <circle cx="0" cy="-41" r="13" fill="#f4a259"/>
+        <path d="M-4 -53 l1 6 M4 -53 l-1 6" stroke="#c8732f" stroke-width="2"/>
+        <circle cx="-5" cy="-42" r="2.2" fill="#2b2340"/><circle cx="5" cy="-42" r="2.2" fill="#2b2340"/>
+        <path d="M-2 -37 h4 l-2 2Z" fill="#ff8fb8"/>
+        <path d="M-6 -36 h-10 M-6 -34 l-9 3 M6 -36 h10 M6 -34 l9 3" stroke="#2b234080" stroke-width="1"/>
+      </g>
+      <g class="friend dog">
+        <ellipse cx="4" cy="0" rx="26" ry="5" fill="#0002" stroke="none"/>
+        <path class="wag" d="M-18 -14 Q-34 -22 -30 -38" stroke="#c8915a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-2" cy="-18" rx="20" ry="18" fill="#c8915a"/>
+        <rect x="8" y="-22" width="8" height="22" rx="4" fill="#b37c48"/>
+        <circle cx="14" cy="-44" r="14" fill="#c8915a"/>
+        <rect x="3" y="-34" width="20" height="5" rx="2.5" fill="#ff5fa8"/>
+        <ellipse cx="27" cy="-40" rx="10" ry="7" fill="#e8c49a"/>
+        <circle cx="36" cy="-42" r="3" fill="#2b2340"/><circle cx="18" cy="-48" r="2.3" fill="#2b2340"/>
+        <path d="M4 -54 Q-6 -50 -2 -34 Q4 -38 8 -46Z" fill="#7a4e2e"/>
+        <path d="M24 -35 Q28 -32 32 -35" stroke="#2b2340" stroke-width="1.5" fill="none"/>
+        <!-- the tongue: pops out when you tap the dog -->
+        <g class="tongue"><path d="M24.5 -34.5 Q24.5 -24 28.5 -23 Q32.5 -24 32.5 -34.5Z" fill="#ff6f91" stroke="#d94f78" stroke-width="1"/><path d="M28.5 -33 V-27" stroke="#d94f78" stroke-width="1.2" stroke-linecap="round"/></g>
+      </g>
+      <g class="friend donkey">
+        <ellipse cx="6" cy="0" rx="38" ry="6" fill="#0002" stroke="none"/>
+        <path d="M-32 -44 Q-40 -30 -38 -18" stroke="#8a8a96" stroke-width="3" fill="none"/><ellipse cx="-38" cy="-16" rx="3" ry="5" fill="#4a4a55"/>
+        <g fill="#8a8a96"><rect x="-26" y="-34" width="9" height="34" rx="4"/><rect x="-12" y="-34" width="9" height="34" rx="4"/><rect x="12" y="-34" width="9" height="34" rx="4"/><rect x="24" y="-34" width="9" height="34" rx="4"/></g>
+        <g fill="#4a4a55"><rect x="-26" y="-5" width="9" height="5" rx="2"/><rect x="-12" y="-5" width="9" height="5" rx="2"/><rect x="12" y="-5" width="9" height="5" rx="2"/><rect x="24" y="-5" width="9" height="5" rx="2"/></g>
+        <ellipse cx="0" cy="-42" rx="34" ry="17" fill="#9a9aa6"/><ellipse cx="2" cy="-34" rx="22" ry="7" fill="#c9c6cf"/>
+        <path d="M20 -50 L32 -72 L46 -64 L34 -38Z" fill="#9a9aa6"/>
+        <ellipse cx="34" cy="-90" rx="4.5" ry="14" transform="rotate(-15 34 -90)" fill="#9a9aa6"/>
+        <ellipse cx="42" cy="-89" rx="4.5" ry="14" transform="rotate(10 42 -89)" fill="#8a8a96"/>
+        <ellipse cx="44" cy="-68" rx="11" ry="16" transform="rotate(-40 44 -68)" fill="#9a9aa6"/>
+        <ellipse cx="55" cy="-58" rx="9" ry="8" fill="#e8e4dc"/><circle cx="59" cy="-60" r="1.5" fill="#4a4a55"/>
+        <circle cx="42" cy="-72" r="2.3" fill="#2b2340"/>
+        <path d="M24 -56 L34 -78" stroke="#4a4a55" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g class="friend goat">
+        <ellipse cx="4" cy="0" rx="30" ry="5" fill="#0002" stroke="none"/>
+        <path d="M-25 -38 l-7 -8 l3 10Z" fill="#f4f1ea"/>
+        <g fill="#e8e3d8"><rect x="-20" y="-28" width="7" height="28" rx="3"/><rect x="-9" y="-28" width="7" height="28" rx="3"/><rect x="9" y="-28" width="7" height="28" rx="3"/><rect x="19" y="-28" width="7" height="28" rx="3"/></g>
+        <g fill="#6b5a4a"><rect x="-20" y="-4" width="7" height="4" rx="1"/><rect x="-9" y="-4" width="7" height="4" rx="1"/><rect x="9" y="-4" width="7" height="4" rx="1"/><rect x="19" y="-4" width="7" height="4" rx="1"/></g>
+        <ellipse cx="0" cy="-34" rx="26" ry="13" fill="#f4f1ea"/>
+        <path d="M16 -40 L26 -56 L36 -50 L26 -32Z" fill="#f4f1ea"/>
+        <path d="M27 -62 Q22 -78 11 -75 Q20 -72 22 -60Z" fill="#b8a07a"/>
+        <ellipse cx="34" cy="-54" rx="9" ry="12" transform="rotate(-35 34 -54)" fill="#f4f1ea"/>
+        <ellipse cx="22" cy="-56" rx="7" ry="3" transform="rotate(20 22 -56)" fill="#e8e3d8"/>
+        <path d="M36 -46 L38 -36 L42 -46Z" fill="#e8e3d8"/>
+        <circle cx="33" cy="-58" r="2" fill="#2b2340"/><circle cx="42" cy="-50" r="1.4" fill="#7a5560"/>
+      </g>
+    </g></g>
+    <text id="zzz" x="420" y="150" hidden>z z Z</text>
+    <text id="shock" x="425" y="150" hidden>!!</text>
+  </svg>
+</section>
+
+<!-- Screen 1: choosing and naming your pony -->
+<section class="panel" id="adopt">
+  <form id="adoptForm" class="grid">
+    <div>
+      <label class="big" for="nameIn">What will you call your pony?</label>
+      <input type="text" id="nameIn" maxlength="16" placeholder="e.g. Sparkle" autocomplete="off" required>
+      <span class="lbl">Breed</span><div class="breeds" id="breedPick"></div>
+      <p id="breedFact"></p>
+      <p style="margin:10px 0 0">Tip: tap the pony once you've adopted it to give it a pat.</p>
+    </div>
+    <div>
+      <span class="big" style="display:block;font-weight:600;font-size:20px">Coat colour</span><div class="sw" id="coatSw"></div>
+      <span class="big" style="display:block;font-weight:600;font-size:20px">Mane colour</span><div class="sw" id="maneSw"></div>
+      <button class="go" type="submit">Adopt my pony!</button>
+    </div>
+  </form>
+</section>
+
+<!-- Screen 2: looking after your pony -->
+<section class="panel" id="care" hidden>
+  <div class="grid">
+    <div id="stats"></div>
+    <div class="acts">
+      <button class="act" id="feed"><svg viewBox="0 0 40 40"><circle cx="15" cy="23" r="11" fill="#ff5d5d"/><circle cx="25" cy="23" r="11" fill="#ff5d5d"/><path d="M20 12 q2 -6 6 -7" stroke="#7a4a2a" stroke-width="3" fill="none"/><ellipse cx="27" cy="9" rx="6" ry="3" fill="#5cc45c"/></svg>Feed</button>
+      <button class="act" id="play"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#ffd23f"/><path d="M5 20 h30 M20 5 q-10 15 0 30 M20 5 q10 15 0 30" stroke="#ff5fa8" stroke-width="3" fill="none"/></svg>Play</button>
+      <button class="act" id="brush"><svg viewBox="0 0 40 40"><rect x="6" y="16" width="28" height="12" rx="5" fill="#4cc9f0"/><path d="M10 28 v7 M15 28 v7 M20 28 v7 M25 28 v7 M30 28 v7" stroke="#8a6a4a" stroke-width="2.5"/><rect x="14" y="6" width="12" height="11" rx="4" fill="#3aa0c8"/></svg>Brush</button>
+      <button class="act" id="sleep"><svg viewBox="0 0 40 40"><path d="M26 6 a15 15 0 1 0 8 24 a12 12 0 1 1 -8 -24Z" fill="#9d8cff"/><circle cx="30" cy="10" r="2" fill="#ffd23f"/></svg><span id="sleepTxt">Sleep</span></button>
+      <button class="act" id="mint"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#fff" stroke="#d8dde3" stroke-width="2"/><path d="M20 20 L20 5 A15 15 0 0 1 33 12.5Z M20 20 L33 27.5 A15 15 0 0 1 20 35Z M20 20 L7 27.5 A15 15 0 0 1 7 12.5Z" fill="#3ccf8e"/><circle cx="20" cy="20" r="5" fill="#fff" stroke="#d8dde3" stroke-width="2"/></svg><span id="mintTxt">Mint treat</span></button>
+      <button class="act" id="muck"><svg viewBox="0 0 40 40"><path d="M30 4 L18 22" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/><path d="M26 2 h8" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/><path d="M10 18 L24 26 L18 36 Q8 38 4 30Z" fill="#9aa4b0"/></svg><span id="muckTxt">Muck out</span></button>
+      <button class="act" id="farrier"><svg viewBox="0 0 40 40"><path d="M10 6 Q4 22 12 34 L18 34 Q12 22 16 8Z M30 6 Q36 22 28 34 L22 34 Q28 22 24 8Z" fill="#9aa4b0"/><path d="M10 6 Q20 0 30 6 L24 8 Q20 6 16 8Z" fill="#9aa4b0"/><g fill="#2b2340"><circle cx="11" cy="16" r="1.5"/><circle cx="11" cy="25" r="1.5"/><circle cx="29" cy="16" r="1.5"/><circle cx="29" cy="25" r="1.5"/></g></svg>Farrier</button>
+      <button class="act ridebtn" id="ride"><svg viewBox="0 0 40 40"><path d="M8 28 Q20 8 32 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30" r="5" fill="#ffd23f"/><path d="M15 33 l-3 6 M25 33 l3 6" stroke="#fff" stroke-width="3"/></svg><span>Games<small class="sub">ride &amp; play</small></span></button>
+    </div>
+  </div>
+  <div class="friends">
+    <div class="fhead"><span class="lbl">Friends</span><span id="heartCount"></span></div>
+    <div class="flist" id="flist"></div>
+    <p id="friendTip">Feed, play and brush to earn friendship hearts and unlock friends.</p>
+    <button class="small" id="renameBtn" hidden>Rename</button>
+  </div>
+  <div class="friends">
+    <div class="fhead"><span class="lbl">Shop</span><span id="coinCount"></span></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="items" id="items"></div>
+  </div>
+  <div class="foot"><span id="tipTxt">Keep every bar topped up to make your pony happy.</span><span><button class="small" id="riderBtn">Edit rider</button><button class="small" id="restart">Start over</button></span></div>
+</section>
+
+<!-- THE DRESSAGE ARENA (a full-screen mini game) -->
+<div class="ridebox" id="rideBox" hidden>
+  <div class="rideinner">
+    <div class="ridehead"><h2 id="rideTitle">Games</h2><span><button id="gamesBack" hidden>All games</button><button id="rideClose">Back to paddock</button></span></div>
+    <svg id="arena" viewBox="0 0 600 220" preserveAspectRatio="xMidYMax slice" aria-label="Your pony in the dressage arena">
+      <rect width="600" height="220" fill="#bfe6ff"/>
+      <g fill="#5aa65a"><circle cx="40" cy="105" r="34"/><circle cx="110" cy="98" r="40"/><circle cx="190" cy="108" r="30"/><circle cx="420" cy="100" r="38"/><circle cx="500" cy="108" r="32"/><circle cx="570" cy="98" r="40"/></g>
+      <rect y="118" width="600" height="102" fill="#8fd17a"/>
+      <rect y="136" width="600" height="84" fill="#e9d2a6"/>
+      <path d="M0 160 H600 M0 185 H600" stroke="#dcc293" stroke-width="2"/>
+      <rect x="10" y="128" width="580" height="10" rx="3" fill="#fff"/>
+      <g id="jumpBits" style="display:none"><g id="track"></g><ellipse id="jShadow" cx="130" cy="206" rx="30" ry="4" fill="#0002"/><g id="course"></g></g>
+      <g id="letters" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#2b2340">
+        <rect x="88" y="104" width="24" height="24" rx="4" fill="#fff"/><text x="100" y="122">K</text>
+        <rect x="288" y="104" width="24" height="24" rx="4" fill="#fff"/><text x="300" y="122">E</text>
+        <rect x="488" y="104" width="24" height="24" rx="4" fill="#fff"/><text x="500" y="122">H</text>
+      </g>
+      <g id="arenaPony"></g>
+      <text id="judge" x="300" y="62" text-anchor="middle"></text>
+    </svg>
+
+    <!-- choosing a game -->
+    <section id="gamePick">
+      <p class="ridenote">Which game shall we play? Saddles, hats, horseshoes and shovels from the shop give you <b>ability points</b> that help in the games.</p>
+      <div class="gamepick" id="gameList"></div>
+    </section>
+
+    <!-- the menu for show jumping and Poo Patrol (filled in by the code) -->
+    <section id="gameMenu" hidden></section>
+
+    <!-- show jumping -->
+    <section id="jumpPlay" hidden>
+      <div class="hud"><span id="jHudPts">0 points</span><span id="jHudFaults"></span><button class="small muteAll">Sound: on</button></div>
+      <button type="button" class="jumpbtn" id="jumpBtn">Jump!</button>
+      <p class="ridenote center">Tap <b>Jump!</b>, tap the arena, or press Space, just before each fence.</p>
+    </section>
+
+    <!-- poo patrol -->
+    <section id="scoopPlay" hidden>
+      <div class="hud"><span id="sHudPts">0 points</span><span id="sHudTime">0:45</span><span class="stinkbox">Pee-yew <span class="stink"><i id="sStink"></i></span></span><button class="small muteAll">Sound: on</button></div>
+      <div id="scoopWrap">
+        <svg id="field" viewBox="0 100 600 240" preserveAspectRatio="xMidYMax slice" aria-label="Poo Patrol: the paddock">
+          <rect width="600" height="340" fill="#bfe6ff"/>
+          <circle cx="510" cy="64" r="30" fill="#ffe066"/>
+          <g fill="#fff" opacity=".9"><ellipse cx="90" cy="60" rx="38" ry="14"/><ellipse cx="112" cy="50" rx="24" ry="16"/><ellipse cx="330" cy="90" rx="30" ry="11"/></g>
+          <path d="M0 200 Q120 150 260 190 T600 175 V340 H0Z" fill="#a4e48a"/>
+          <g fill="#c58a59"><rect x="16" y="196" width="8" height="46"/><rect x="96" y="194" width="8" height="48"/><rect x="176" y="196" width="8" height="46"/><rect x="256" y="194" width="8" height="48"/><rect x="336" y="196" width="8" height="46"/><rect x="416" y="194" width="8" height="48"/><rect x="496" y="196" width="8" height="46"/><rect x="576" y="194" width="8" height="48"/><rect y="206" width="600" height="7" rx="3"/><rect y="222" width="600" height="7" rx="3"/></g>
+          <path d="M0 240 Q150 222 300 236 T600 232 V340 H0Z" fill="#72cc5f"/>
+          <g fill="#fff"><circle cx="40" cy="300" r="3.5"/><circle cx="210" cy="332" r="3.5"/><circle cx="470" cy="262" r="3.5"/><circle cx="560" cy="318" r="3.5"/></g>
+          <g fill="#ff8fc4"><circle cx="120" cy="270" r="3.5"/><circle cx="380" cy="328" r="3.5"/><circle cx="300" cy="258" r="3.5"/></g>
+          <g id="sPoos"></g>
+          <g id="sActors"><g id="sPony"></g><g id="sRider"></g></g>
+          <g id="sFx"></g>
+          <text id="sMsg" class="gmsg" x="300" y="175" text-anchor="middle"></text>
+        </svg>
+      </div>
+      <p class="ridenote">Tap or drag where your rider should run (or use the arrow keys). Get close to a poo to scoop it up!</p>
+    </section>
+
+    <!-- choosing a test, and the scoreboard -->
+    <section id="rideMenu" hidden>
+      <p id="rideNote" class="ridenote"></p>
+      <div class="tests" id="tests"></div>
+      <div class="tip"><b>How to ride:</b> arrows float up the screen. When an arrow reaches the outline at the top,
+      press the same arrow key on the keyboard, or tap the matching big button. The closer your timing, the better
+      your marks from the judges!</div>
+      <h3 class="rideh">Your rosettes</h3>
+      <div class="rosettes" id="rosetteShelf"></div>
+      <h3 class="rideh">Scoreboard</h3>
+      <div id="scoreboard"></div>
+    </section>
+
+    <!-- riding a test -->
+    <section id="ridePlay" hidden>
+      <div class="hud"><span id="hudTest"></span><span id="hudScore">0.0%</span><span id="hudHarmony">Harmony x0</span><button class="small" id="muteBtn">Sound: on</button></div>
+      <div class="lanes" id="lanes"><canvas id="laneCv"></canvas></div>
+      <div class="pads" id="pads"></div>
+    </section>
+
+    <!-- the results -->
+    <section id="rideResult" class="result" hidden></section>
+  </div>
+</div>
+
+<!-- THE FARRIER -->
+<dialog id="farrierDlg" aria-labelledby="farrierTitle">
+  <div class="helphead"><h2 id="farrierTitle">Call the farrier</h2><button id="farrierClose">Close</button></div>
+  <div style="padding:6px 22px 22px">
+    <p>A pony's hooves keep growing, just like your fingernails, and horseshoes wear out. The farrier trims the hooves and fits new shoes.</p>
+    <p id="farrierNow" style="font-weight:600"></p>
+    <div class="items" id="shoeList"></div>
+  </div>
+</dialog>
+
+<!-- CREATE YOUR RIDER -->
+<dialog id="riderDlg" aria-labelledby="riderTitle">
+  <form id="riderForm">
+    <h2 id="riderTitle" style="margin:0 0 12px;font-size:28px;line-height:1.1">Create your rider</h2>
+    <div class="rgrid">
+      <div class="rprev"><svg viewBox="-45 -118 90 128" aria-label="Your rider"><g id="riderPrev"></g></svg></div>
+      <div>
+        <label class="rl" for="riderName">Rider's name</label>
+        <input type="text" id="riderName" maxlength="16" placeholder="Your name" autocomplete="off">
+        <span class="rl">Skin tone</span><div class="sw" data-field="skin" id="rSkin"></div>
+        <span class="rl">Hair colour</span><div class="sw" data-field="hair" id="rHair"></div>
+        <span class="rl">Hair style</span><div class="chips" data-field="style" id="rStyle"></div>
+        <span class="rl">Riding hat</span><div class="sw" data-field="hat" id="rHat"></div>
+        <span class="rl">Jacket</span><div class="sw" data-field="top" id="rTop"></div>
+      </div>
+    </div>
+    <div class="row"><button type="submit" class="go" style="font-size:19px">Save my rider</button></div>
+  </form>
+</dialog>
+
+<dialog id="helpDlg" aria-labelledby="helpTitle">
+  <div class="helphead"><h2 id="helpTitle">How to play</h2><button id="helpClose">Close</button></div>
+  <div id="helpBody"></div>
+</dialog>
+<dialog id="nameDlg">
+  <form id="nameForm">
+    <p id="nameTitle" style="margin:0 0 12px;font-size:20px;font-weight:600">What will you call your new friend?</p>
+    <input type="text" id="friendIn" maxlength="16" autocomplete="off" aria-labelledby="nameTitle">
+    <div class="row"><button type="submit" style="background:var(--pink);color:#fff;border:0">Save name</button></div>
+  </form>
+</dialog>
+<dialog id="byeDlg">
+  <p id="byeTxt" style="margin:0;font-size:19px">Start over with a new pony?</p>
+  <div class="row"><button id="byeNo">Keep my pony</button><button id="byeYes" style="background:var(--pink);color:#fff;border:0">Start over</button></div>
+</dialog>
+</div>
+
+<script>
+{
+/* ============================================================
+   SETTINGS YOU CAN CHANGE - try editing these numbers!
+   ============================================================ */
+
+// How much each bar drops every minute (bigger number = drops faster)
+const DROP_PER_MINUTE = { food: 1.2, fun: 1.0, energy: 0.7, clean: 0.6, hooves: 0.05 };
+
+// While the game is closed, time passes this much slower (0.25 = a quarter speed)
+const AWAY_SPEED = 0.25;
+
+// How much energy comes back per minute while sleeping (nicer stables make this faster, see the SHOP)
+const SLEEP_ENERGY_PER_MINUTE = 4;
+const NO_STABLE_SLEEP = 0.8;   // resting with no stable at all is slower
+
+// The colours you can choose from. Add your own! (Colours are written as #RRGGBB)
+const COATS = ['#fbf7f2', '#ffe08a', '#ffc2d9', '#d7c4ff', '#c98955', '#8a8aa8', '#4b4a6b'];
+const MANES = ['#ff6fae', '#8f5bff', '#3fb8ff', '#ffb703', '#ff5d5d', '#2ec4b6', '#ffffff'];
+
+// The breeds you can choose from. Change the names and facts, or the order!
+// (Each breed's shape is set in the CSS section called "BREED SHAPES")
+const BREEDS = [
+  { key: 'classic',   name: 'Classic pony',  fact: 'A friendly all-rounder who loves a good gallop.' },
+  { key: 'shetland',  name: 'Shetland',      fact: 'Tiny but tough! Shetlands come from islands off Scotland and are very strong for their size.' },
+  { key: 'cob',       name: 'Feathered cob', fact: 'Big and cuddly, with fluffy hair on its legs called "feathers".' },
+  { key: 'arabian',   name: 'Arabian',       fact: 'Long legs and a tail held high. One of the oldest horse breeds in the world.' },
+  { key: 'appaloosa', name: 'Appaloosa',     fact: 'Famous for its spotty coat, like it has been sprinkled with paint.' },
+  { key: 'pinto',     name: 'Pinto',         fact: 'Covered in big patches, so no two pintos look the same.' },
+  { key: 'unicorn',   name: 'Unicorn',       fact: 'Not a real breed... but who says you can\'t have one?' }
+];
+
+// The friends you can unlock. "hearts" is how many friendship hearts you need.
+// (Tip for testing: set them all to 1 to unlock everything straight away!)
+const FRIENDS = [
+  { key: 'cat',    name: 'Whiskers', kind: 'cat',    hearts: 10, says: ['Meow!', 'Purrrr...', 'Got any fish?'] },
+  { key: 'dog',    name: 'Biscuit',  kind: 'dog',    hearts: 25, says: ['Woof woof!', 'Wanna play fetch?', 'I love everyone!'] },
+  { key: 'donkey', name: 'Dougal',   kind: 'donkey', hearts: 45, says: ['Hee-haw!', 'I like carrots too.', 'Best buddies forever!'] },
+  { key: 'goat',   name: 'Gertie',   kind: 'goat',   hearts: 70, says: ['Baaa!', 'Can I eat your hat?', 'This grass is tasty!'] }
+];
+
+// Hearts you earn each time you feed, play or brush
+const HEARTS_PER_CARE = 1;
+
+// With a friend in the paddock, Happy drops slower (0.6 = only 60% as fast)
+const FRIEND_HAPPY_SLOWDOWN = 0.6;
+
+// MINT TREAT: a special energy boost you can't use very often
+const MINT_ENERGY = 40;           // how much energy a mint gives
+const MINT_COOLDOWN_HOURS = 3;    // how long until the next mint (try 24 for once a day)
+
+// YOUR RIDER: the choices on the "Create your rider" screen
+const SKINS = ['#fbe0cc', '#f1c9a0', '#e0ac69', '#c68642', '#8d5524', '#5c3a1e'];
+const HAIRS = ['#2b1d16', '#5a3825', '#a0522d', '#d9a441', '#f2d16b', '#e8e2da', '#ff6fae', '#8f5bff'];
+const HAIR_STYLES = ['Ponytail', 'Plaits', 'Bob', 'Long', 'Curly', 'Short'];
+const RIDING_HATS = ['#2b2340', '#3a4fa8', '#ff5fa8', '#3ccf8e', '#8f5bff', '#e63946'];
+const JACKETS = ['#ff5fa8', '#3fb8ff', '#3ccf8e', '#ffb703', '#8f5bff', '#2b2340', '#ffffff'];
+const RIDER_SAYS = ['Hello, PONY!', 'Who\'s a lovely pony?', 'Shall we go for a ride?', 'I brought you a big hug!', 'You look so smart today, PONY!'];
+
+// RIDING: the dressage mini game
+const RIDE_ENERGY = 15;            // energy used by each ride (you need at least this much to ride)
+const RIDES_THAT_EARN_PER_DAY = 3; // only the first few rides each day earn coins and hearts
+// The dressage tests. bpm = beats per minute (faster music), notes = how many arrows,
+// travel = how long an arrow takes to float up (in thousandths of a second; smaller = harder)
+const TESTS = [
+  { name: 'Intro test',      desc: 'Slow and steady',        bpm: 76,  notes: 20, travel: 2600, step: 2, gapChance: 0,   halfChance: 0 },
+  { name: 'Novice test',     desc: 'A bit quicker',          bpm: 92,  notes: 32, travel: 2100, step: 1, gapChance: 0.2, halfChance: 0 },
+  { name: 'Elementary test', desc: 'Fast, with quick steps', bpm: 104, notes: 44, travel: 1750, step: 1, gapChance: 0.1, halfChance: 0.3 }
+];
+// what the judges call each move (for the arrows left, down, up, right)
+const MOVES = ['Leg yield left', 'Halt and salute', 'Extended trot', 'Leg yield right'];
+
+// POOS!
+const POO_EVERY_MINUTES = 15;   // roughly how often the pony does a poo (feeding makes it sooner)
+const POO_MESS = 0.25;          // how much each poo lowers Clean every minute
+const POO_GRUMPY = 0.15;        // how much each poo lowers Happy every minute
+const POO_GETS_WORSE = 30;      // after this many minutes a poo is twice as bad (up to 3 times as bad)
+const MAX_POOS = 6;             // the most poos there can be at once
+const POO_SPLAT_CHANCE = 0.1;    // the chance your rider flings the last poo at the screen (0.1 = 1 in 10, 0 = never, 1 = every time)
+
+// How the animals move around the paddock
+const PONY_WALK_SPEED = 38;        // bigger = faster walking
+const PONY_GRAZE_CHANCE = 0.35;    // 0 = never grazes, 1 = always grazing
+const FRIEND_SPEED = { cat: 35, dog: 65, donkey: 28, goat: 45 };
+const FRIEND_SIZE = { cat: 1, dog: 1, donkey: 1.35, goat: 1 };   // how big each friend is (1 = normal size)
+const TONGUE_SECONDS = 2.5;       // how long the dog sticks its tongue out when you tap it
+// PICKING UP FRIENDS: double-click (or double-tap) these friends to carry them, double-click again to let go
+const CARRY_FRIENDS = ['cat', 'dog'];
+const CARRY_WORDS = {
+  cat: { up: ['Mrrrow?! Where are we going?', 'Hey! Put me down!', 'Fine... carry me then.'], down: ['I meant to do that.', 'Landed on my paws, of course.', 'Hmph.'] },
+  dog: { up: ['I believe I can fly!', 'Weeeeeee!', 'I\'m flying!'], down: ['Again! Again!', 'That was the BEST!', 'Woof woof!'] }
+};
+const DOG_WAKES_PONY_CHANCE = 0.25; // tap the dog while the pony sleeps: 0.25 = a 1 in 4 chance it gives the pony a fright
+const FRIGHT_SECONDS = [3, 5];      // the fright lasts somewhere between these many seconds, then the pony goes back to sleep
+
+// Coins you earn each time you feed, play or brush, and coins a new pony starts with
+const COINS_PER_CARE = 5;
+const STARTING_COINS = 20;
+
+// FANCY RATING: stars out of 5 for how fancy your pony looks
+const FANCY_FOR_5_STARS = 28;   // fancy points needed for 5 stars
+const FANCY_CLEAN_BONUS = 3;    // extra points when Clean is 80 or more (1 point when it's 50 or more)
+const FANCY_WORDS = ['Scruffy', 'Plain', 'Neat', 'Smart', 'Fancy', 'Dazzling'];   // 0 stars up to 5 stars
+
+// THE SHOP. Change the names and prices, or the saddle colours (pad = blanket, seat = saddle)
+// type: saddle, hat, stable or decor. (Decorations: you can have lots at once!)
+// fancy: how many fancy points it adds to your pony's fancy rating
+// jump, luck, scoop: ABILITY POINTS that help in the games (see "GAME ABILITIES" below)
+const SHOP = [
+  { key: 'saddle-plain',   type: 'saddle', name: 'Simple saddle',       price: 30,  fancy: 2, jump: 1, pad: '#efe6d2', seat: '#8a5a3a' },
+  { key: 'saddle-pink',    type: 'saddle', name: 'Pretty pink saddle',  price: 60,  fancy: 4, jump: 2, pad: '#ffb3d1', seat: '#d94f8a' },
+  { key: 'saddle-starry',  type: 'saddle', name: 'Starry night saddle', price: 120, fancy: 6, jump: 3, pad: '#3a4fa8', seat: '#23306e' },
+  { key: 'saddle-royal',   type: 'saddle', name: 'Royal gold saddle',   price: 250, fancy: 8, jump: 4, pad: '#b3122e', seat: '#d4a017' },
+  { key: 'hat-bow',        type: 'hat',    name: 'Mane bow',            price: 25,  fancy: 2, luck: 1 },
+  { key: 'hat-flowers',    type: 'hat',    name: 'Flower crown',        price: 70,  fancy: 4, luck: 2 },
+  { key: 'hat-tiara',      type: 'hat',    name: 'Sparkly tiara',       price: 180, fancy: 6, luck: 3 },
+  // tools: your rider's shovel for mucking out and Poo Patrol (color = the colour of the shovel)
+  { key: 'tool-shovel',    type: 'tool',   name: 'Big shovel',          price: 40,  fancy: 0, scoop: 2, color: '#9aa4b0' },
+  { key: 'tool-scooper',   type: 'tool',   name: 'Super scooper',       price: 100, fancy: 0, scoop: 3, color: '#3fb8ff' },
+  { key: 'tool-golden',    type: 'tool',   name: 'Golden shovel',       price: 220, fancy: 0, scoop: 5, color: '#ffc93c' },
+  // stables: sleep = how fast your pony rests in it (1 = normal, 2 = twice as fast)
+  { key: 'stable-rusty',   type: 'stable', name: 'Rusty old shed',      price: 0,   fancy: 0, sleep: 1 },
+  { key: 'stable-shed',    type: 'stable', name: 'Wooden shed',         price: 40,  fancy: 1, sleep: 1.15 },
+  { key: 'stable-painted', type: 'stable', name: 'Painted cottage',     price: 75,  fancy: 2, sleep: 1.3 },
+  { key: 'stable-barn',    type: 'stable', name: 'Cosy red barn',       price: 120, fancy: 3, sleep: 1.5 },
+  { key: 'stable-fancy',   type: 'stable', name: 'Fancy stable',        price: 220, fancy: 4, sleep: 1.75 },
+  { key: 'stable-palace',  type: 'stable', name: 'Pony palace',         price: 450, fancy: 6, sleep: 2 },
+  { key: 'stable-royal',   type: 'stable', name: 'Royal pony palace',   price: 800, fancy: 9, sleep: 2.5 },
+  { key: 'decor-flowers',  type: 'decor',  name: 'Flower bed',          price: 30,  fancy: 1 },
+  { key: 'decor-hay',      type: 'decor',  name: 'Hay bales',           price: 40,  fancy: 1 },
+  { key: 'decor-trough',   type: 'decor',  name: 'Water trough',        price: 50,  fancy: 1 },
+  { key: 'decor-bunting',  type: 'decor',  name: 'Bunting flags',       price: 60,  fancy: 2 },
+  { key: 'decor-lanterns', type: 'decor',  name: 'Glowing lanterns',    price: 80,  fancy: 2 },
+  { key: 'decor-rainbow',  type: 'decor',  name: 'Rainbow',             price: 300, fancy: 3 }
+];
+
+// Things your pony says when it's happy (NAME gets swapped for its name)
+const HAPPY_WORDS = [
+  'I love you!', 'Best day ever!', 'NAME feels amazing!', 'Can we gallop later?',
+  'You are my best friend!', 'Wheee!', 'Neigh-ce to see you!'
+];
+
+// The four care bars: key, the name shown on screen, and its colour
+const STATS = [
+  { key: 'food',   label: 'Tummy',   color: '#ff9f43' },
+  { key: 'fun',    label: 'Happy',   color: '#ff5fa8' },
+  { key: 'energy', label: 'Energy',  color: '#ffc93c' },
+  { key: 'clean',  label: 'Clean',   color: '#4cc9f0' },
+  { key: 'hooves', label: 'Hooves',  color: '#a0846c' }
+];
+
+// THE FARRIER: fits new horseshoes. wear = how fast they wear out (1 = normal, 0.7 = 30% slower)
+const SHOES = [
+  { key: 'standard', name: 'Steel shoes',       price: 20,  wear: 1,   fancy: 0, color: '#9aa4b0', desc: 'Strong, everyday horseshoes.' },
+  { key: 'comfort',  name: 'Comfort shoes',     price: 40,  wear: 0.7, fancy: 0, jump: 1, color: '#5b6b7c', desc: 'Padded and comfy. They wear out 30% slower.' },
+  { key: 'golden',   name: 'Golden horseshoes', price: 120, wear: 0.7, fancy: 3, jump: 1, luck: 2, color: '#ffc93c', desc: 'Super shiny! They wear out 30% slower and add 3 fancy points.' }
+];
+const HOOF_WEAR_PER_RIDE = 6;   // how much each ride (dressage or show jumping) wears the shoes
+const RIDE_NEEDS_HOOVES = 15;   // below this, your pony can't ride until the farrier has been
+
+// GAME ABILITIES: what each ability point does
+const JUMP_PER_POINT = 0.07;          // each Jump point keeps your pony in the air 7% longer...
+const JUMP_HEIGHT_PER_POINT = 0.04;   // ...and jumps 4% higher
+const LUCK_PER_POINT = 0.3;           // each Luck point makes apples and golden things 30% more likely
+const SCOOP_SPEED_PER_POINT = 0.06;   // each Scoop point makes your rider run 6% faster...
+const SCOOP_REACH_PER_POINT = 6;      // ...and reach a bit further with the shovel
+
+// SHOW JUMPING
+const JUMP_START_SPEED = 170;     // how fast the pony gallops at the start
+const JUMP_TOP_SPEED = 360;       // the fastest it can go
+const JUMP_SPEED_UP = 4;          // how much faster it gets every second
+const JUMP_HEIGHT = 70;           // how high a jump goes (before Jump points)
+const JUMP_AIR_SECONDS = 0.72;    // how long a jump lasts (before Jump points)
+const JUMP_FAULTS_ALLOWED = 3;    // knock down this many fences and the round is over
+const JUMP_POINTS_PER_FENCE = 10;
+const JUMP_STREAK_BONUS = 20;     // bonus points for every 5 fences cleared in a row
+const JUMP_ROSETTE_POINTS = [300, 200, 120, 60];   // points for red, blue, yellow and green rosettes
+
+// POO PATROL
+const POO_GAME_SECONDS = 45;          // how long a game lasts
+const POO_GAME_STINK_LIMIT = 12;      // this many poos on the ground at once and it's too stinky: game over!
+const POO_GAME_START_GAP = 1.5;       // seconds between poos at the start...
+const POO_GAME_END_GAP = 0.6;         // ...and at the end (the pony gets busier!)
+const GOLDEN_POO_CHANCE = 0.07;       // how often a poo is golden (before Luck points)
+const GOLDEN_POO_POINTS = 5;
+const SCOOP_RUN_SPEED = 150;          // how fast your rider runs (before Scoop points)
+const SCOOP_REACH = 26;               // how close your rider must get to a poo (before Scoop points)
+const POO_ROSETTE_POINTS = [55, 40, 25, 12];
+
+// coins for the first few games each day: points divided by this number (up to GAME_MAX_COINS)
+const GAME_COINS_PER = { jump: 12, scoop: 3 };
+const GAME_MAX_COINS = 25;
+
+/* ============================================================
+   THE GAME (you don't need to change anything below to play)
+   ============================================================ */
+const SAVE_KEY = 'pony-paddock-v1'; // (kept the same so your pony isn't lost)
+const $ = id => document.getElementById(id);
+const scene = $('scene');
+let pony = null;           // all the info about your pony lives here
+let sayUntil = 0;          // the bubble shows a special message until this time
+let pickCoat = COATS[0], pickMane = MANES[0], pickBreed = BREEDS[0].key;
+const breedOf = key => BREEDS.find(b => b.key === key) || BREEDS[0];
+const friendOf = key => FRIENDS.find(f => f.key === key);
+// a friend's name: the one Lily chose, or the starting name from the FRIENDS list
+const nameOf = key => (pony && pony.friendNames && pony.friendNames[key]) || friendOf(key).name;
+// makes typed-in names safe to put on the page
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---- saving and loading (so your pony is still there tomorrow) ----
+function load() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
+function save() {
+  if (!pony) return;
+  pony.last = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(pony)); } catch (e) {}
+}
+const clamp = n => Math.max(0, Math.min(100, n));
+// show or hide part of a drawing (drawings need the "hidden" attribute set directly)
+const vis = (id, on) => $(id).toggleAttribute('hidden', !on);
+
+// ---- time passing: bars go down (or energy goes up while asleep) ----
+function passTime(minutes) {
+  fixup(pony);
+  if (pony.asleep) {
+    pony.energy += SLEEP_ENERGY_PER_MINUTE * sleepBoost() * minutes;
+    for (const k of ['food', 'fun', 'clean']) pony[k] -= DROP_PER_MINUTE[k] * 0.4 * minutes;
+    if (pony.energy >= 100) { pony.asleep = false; say(pony.name + ' woke up feeling fresh!'); }
+  } else {
+    for (const k in DROP_PER_MINUTE) pony[k] -= DROP_PER_MINUTE[k] * minutes;
+    // better horseshoes wear out slower (we give some back)
+    pony.hooves += DROP_PER_MINUTE.hooves * (1 - shoeOf().wear) * minutes;
+    // a friend keeps the pony company, so Happy drops slower (we give some back)
+    if (pony.friend) pony.fun += DROP_PER_MINUTE.fun * (1 - FRIEND_HAPPY_SLOWDOWN) * minutes;
+    // time for a poo?
+    pony.pooClock += minutes;
+    while (pony.pooClock >= POO_EVERY_MINUTES) {
+      pony.pooClock -= POO_EVERY_MINUTES;
+      // if lots of time passed at once (game was closed), the poo happened a while ago
+      addPoo(minutes < 1, Date.now() - pony.pooClock * 60000);
+    }
+  }
+  // every poo left lying around makes Clean and Happy drop, and old poos are worse
+  for (const p of pony.poos) {
+    const worse = Math.min(3, 1 + pooAge(p) / POO_GETS_WORSE);
+    pony.clean -= POO_MESS * worse * minutes;
+    pony.fun -= POO_GRUMPY * worse * minutes;
+  }
+  for (const s of STATS) pony[s.key] = clamp(pony[s.key]);
+}
+
+// the horseshoes your pony is wearing
+const shoeOf = () => SHOES.find(s => s.key === (pony && pony.shoes)) || SHOES[0];
+// words for a stable's rest speed, e.g. "Rests 30% faster"
+const restText = s => s >= 2 ? 'Rests ' + (s === 2 ? 'twice' : s + ' times') + ' as fast' : s > 1 ? 'Rests ' + Math.round((s - 1) * 100) + '% faster' : 'No rest bonus';
+// how much faster the pony rests, thanks to its stable
+function sleepBoost() {
+  const s = itemOf(pony.stable);
+  return s ? s.sleep || 1 : NO_STABLE_SLEEP;
+}
+
+// ---- poos ----
+const pooAge = p => (Date.now() - p.t) / 60000;   // in minutes
+function addPoo(behindPony, when) {
+  if (pony.poos.length >= MAX_POOS) return;
+  let x = 150 + Math.random() * 300;
+  // the pony's bottom is about 78 steps behind its middle, depending which way it faces
+  if (behindPony) x = 300 + pm.x - pm.dir * 85 + (Math.random() * 16 - 8);
+  x = Math.max(120, Math.min(480, x));
+  pony.poos.push({ x: Math.round(x), y: Math.round(302 + Math.random() * 26), t: when });
+  if (behindPony) say('Oops! ' + pony.name + ' did a poo.', 3000);
+}
+let pooLook = '';
+function renderPoos() {
+  const list = pony ? pony.poos : [];
+  // only redraw when something changes (a poo appears, goes, or gets smellier)
+  const stage = p => pooAge(p) > POO_GETS_WORSE ? 2 : pooAge(p) > 10 ? 1 : 0;
+  const look = list.map(p => p.x + ',' + p.y + ',' + stage(p)).join(';');
+  if (look === pooLook) return;
+  pooLook = look;
+  $('poos').innerHTML = list.map((p, i) => {
+    const s = stage(p);
+    return `<g class="poo" data-i="${i}" transform="translate(${Number(p.x)} ${Number(p.y)})">` +
+      '<ellipse cx="0" cy="-4" rx="13" ry="6" fill="#6e4528"/><ellipse cx="0" cy="-10" rx="9" ry="5" fill="#7d5030"/><ellipse cx="1" cy="-15" rx="5" ry="4" fill="#8d5e38"/>' +
+      (s >= 1 ? '<path class="stink" d="M-7 -22 q-4 -5 0 -10 q4 -5 0 -10 M7 -22 q-4 -5 0 -10 q4 -5 0 -10" stroke="#8bbf4a" stroke-width="2" fill="none"/>' : '') +
+      (s >= 2 ? '<g class="fly"><circle cx="16" cy="-24" r="2.5" fill="#2b2340"/><ellipse cx="15" cy="-27" rx="2.5" ry="1.5" fill="#fff" opacity=".8"/></g>' : '') +
+      '</g>';
+  }).join('');
+}
+// the rider scoops up one poo with the shovel (it disappears when they get there)
+function scoopJob(p, last, fling) {
+  p.scooping = true;
+  const throwIt = fling && !calm && Math.random() < POO_SPLAT_CHANCE;
+  riderDo('scoop', {
+    poo: p,
+    throw: throwIt,
+    done: () => {
+      if (!pony) return;
+      const i = pony.poos.indexOf(p);
+      if (i >= 0) pony.poos.splice(i, 1);
+      if (throwIt) { throwPoo(); say('Oops! ' + riderOr().name + ' flung it right at you! SPLAT!', 3500); }
+      else { pop('✦', '#8bbf4a', 2); if (last) say('All mucked out! The paddock is spotless.', 3000); }
+      save(); draw();
+    }
+  });
+}
+// ---- the joke: a poo flies out of the paddock and splats on the screen ----
+const FLYING_POO = '<svg viewBox="-20 -24 40 30"><ellipse cx="0" cy="-4" rx="13" ry="6" fill="#6e4528"/><ellipse cx="0" cy="-10" rx="9" ry="5" fill="#7d5030"/><ellipse cx="1" cy="-15" rx="5" ry="4" fill="#8d5e38"/></svg>';
+const SPLAT = '<svg viewBox="0 0 200 170">' +
+  '<path d="M100 20 C120 22 125 40 140 35 C160 28 170 50 160 65 C175 72 182 95 165 105 C170 120 158 135 140 128 C135 145 115 150 105 138 C95 152 70 150 68 132 C50 140 30 125 40 108 C22 100 22 78 40 72 C30 55 45 35 65 42 C72 25 88 18 100 20Z" fill="#6e4528"/>' +
+  '<path d="M74 128 q-4 28 5 33 q8 -5 4 -33z M118 132 q-3 20 4 25 q7 -4 3 -25z M152 112 q0 14 5 17 q5 -3 1 -17z" fill="#6e4528"/>' +
+  '<g fill="#6e4528"><circle cx="28" cy="42" r="6"/><circle cx="176" cy="46" r="5"/><circle cx="182" cy="140" r="7"/><circle cx="24" cy="138" r="4"/><circle cx="102" cy="7" r="4"/><circle cx="16" cy="92" r="3"/></g>' +
+  '<ellipse cx="100" cy="86" rx="46" ry="34" fill="#7d5030"/>' +
+  '<ellipse cx="78" cy="58" rx="14" ry="6" fill="#fff" opacity=".35" transform="rotate(-20 78 58)"/><circle cx="58" cy="70" r="3" fill="#fff" opacity=".35"/>' +
+  '<text x="100" y="97" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="32" fill="#fff" stroke="#3a2416" stroke-width="3" paint-order="stroke">SPLAT!</text></svg>';
+function throwPoo(where, handEl) {
+  const scene = where || $('scene'), box = scene.getBoundingClientRect();
+  const hand = handEl || document.querySelector('#riderBody .rprop');
+  const h = hand ? hand.getBoundingClientRect() : { left: box.left + box.width / 2, top: box.top + box.height * 0.8 };
+  const x0 = h.left - box.left, y0 = h.top - box.top;
+  const x1 = box.width * (0.3 + Math.random() * 0.4), y1 = box.height * (0.32 + Math.random() * 0.18);
+  const el = document.createElement('div');
+  el.className = 'flung';
+  el.innerHTML = FLYING_POO;
+  el.style.left = x1 + 'px'; el.style.top = y1 + 'px';
+  scene.appendChild(el);
+  const dx = x0 - x1, dy = y0 - y1;
+  el.animate([   // up in an arc, spinning and getting bigger as it comes towards you
+    { transform: `translate(${dx}px,${dy}px) scale(.2) rotate(0deg)` },
+    { transform: `translate(${dx / 2}px,${dy / 2 - 90}px) scale(.7) rotate(330deg)`, offset: .55 },
+    { transform: 'translate(0,0) scale(1.7) rotate(720deg)' }
+  ], { duration: 700, easing: 'ease-in' }).onfinish = () => {
+    el.innerHTML = SPLAT; el.classList.add('splat');
+    el.style.transform = `rotate(${Math.round(Math.random() * 30 - 15)}deg)`;
+    scene.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(6px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(0,0)' }], { duration: 300 });
+    el.animate([{ scale: '.4' }, { scale: '1.12' }, { scale: '1' }], { duration: 240, easing: 'ease-out' });
+    el.animate([   // stick for a moment, then slowly slide down the screen and fade away
+      { translate: '0 0', opacity: 1 }, { translate: '0 6px', opacity: 1, offset: .5 }, { translate: '0 70px', opacity: 0 }
+    ], { duration: 3200, delay: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
+  };
+}
+function muckOut() {
+  const todo = pony.poos.filter(p => !p.scooping);
+  if (!todo.length) return say(pony.poos.length ? riderOr().name + ' is already on it!' : 'The paddock is spotless already!');
+  pony.fun = clamp(pony.fun + 3);
+  earn();
+  say(riderOr().name + ' grabs the shovel. Time to muck out!', 3000);
+  todo.sort((a, b) => a.x - b.x).forEach((p, i) => scoopJob(p, i === todo.length - 1, i === todo.length - 1));
+}
+function scoopOne(i) {
+  const p = pony && pony.poos[i];
+  if (!p || p.scooping) return;
+  earn();
+  say(riderOr().name + ' scoops it up!', 2500);
+  scoopJob(p, false, true);
+}
+
+// ---- the speech bubble ----
+function say(text, ms = 3500) { $('bubble').textContent = text; sayUntil = Date.now() + ms; }
+function moodWords() {
+  const n = pony.name;
+  if (pony.asleep) return n + ' is fast asleep... shhh.';
+  if (pony.food < 25) return n + ' is hungry! An apple would be lovely.';
+  if (pony.energy < 25) return n + ' is soooo sleepy...' + (mintWait() ? '' : ' A mint treat would perk me up!');
+  if (pony.clean < 25) return n + ' is all muddy. Time for a brush!';
+  if (pony.fun < 25) return n + ' is bored. Let\'s play!';
+  if (pony.hooves < 25) return n + '\'s shoes are worn out. Time to call the farrier!';
+  if (pony.poos.length >= 3 || pony.poos.some(p => pooAge(p) > 10)) return 'Pee-yew! The paddock is getting smelly. Time to muck out!';
+  if (average() > 70 && friendOf(pony.friend)) return n + ' and ' + nameOf(pony.friend) + ' are best friends!';
+  if (average() > 70) return 'Hi, I\'m ' + n + '! I feel great!';
+  return n + ' is doing okay.';
+}
+const average = () => STATS.reduce((t, s) => t + pony[s.key], 0) / STATS.length;
+
+// ---- little floating hearts and sparkles ----
+function pop(symbol, color, count = 4) {
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'fx';
+    el.textContent = symbol;
+    el.style.color = color;
+    el.style.left = (42 + Math.random() * 20) + '%';
+    el.style.top = (30 + Math.random() * 20) + '%';
+    el.style.animationDelay = (i * 0.15) + 's';
+    scene.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
+  }
+}
+function hop() { const p = $('pony'); p.classList.remove('hop'); void scene.offsetWidth; p.classList.add('hop'); }
+
+// ---- friendship hearts and unlocking friends ----
+function earn() {
+  const before = pony.hearts || 0;
+  pony.hearts = before + HEARTS_PER_CARE;
+  pony.coins += COINS_PER_CARE;
+  setTimeout(() => pop('+' + COINS_PER_CARE, '#e0ab20', 1), 500);
+  renderShop();
+  for (const f of FRIENDS) {
+    if (f.hearts > before && f.hearts <= pony.hearts) {
+      // a new friend unlocked! show the message a bit after the care message
+      setTimeout(() => {
+        if (!pony) return;
+        if (!pony.friend) pony.friend = f.key;   // the very first friend comes straight in
+        say('You unlocked a new friend: a ' + f.kind + '!', 5000);
+        askName(f.key);
+        pop('★', '#ffc93c', 8); save(); draw(); renderFriends();
+      }, 1800);
+    }
+  }
+  renderFriends();
+}
+function renderFriends() {
+  if (!pony) return;
+  const h = pony.hearts || 0;
+  $('heartCount').textContent = '♥ ' + h + ' friendship heart' + (h === 1 ? '' : 's');
+  $('flist').innerHTML = FRIENDS.map(f => h >= f.hearts
+    ? `<button type="button" data-f="${f.key}" aria-pressed="${pony.friend === f.key}">${esc(nameOf(f.key))}<small>the ${f.kind}</small></button>`
+    : `<button type="button" disabled>Locked<small>${f.hearts} hearts</small></button>`
+  ).join('');
+  const next = FRIENDS.find(f => f.hearts > h);
+  $('friendTip').textContent = pony.friend
+    ? nameOf(pony.friend) + ' keeps ' + pony.name + ' company, so Happy goes down slower. Tap a friend to swap.'
+    : next ? 'Feed, play and brush to earn hearts. ' + (next.hearts - h) + ' more to unlock the next friend!'
+    : 'Tap a friend to invite them into the paddock.';
+  $('renameBtn').hidden = !pony.friend;
+  if (pony.friend) $('renameBtn').textContent = 'Rename ' + nameOf(pony.friend);
+}
+
+// ---- naming friends ----
+let nameQueue = [];   // if two friends unlock at once, name them one after the other
+function askName(key) {
+  nameQueue.push(key);
+  if (!$('nameDlg').open) nextName();
+}
+function nextName() {
+  const key = nameQueue.shift();
+  if (!key || !pony) return;
+  const f = friendOf(key);
+  $('nameDlg').dataset.key = key;
+  $('nameTitle').textContent = 'What will you call your ' + f.kind + '?';
+  $('friendIn').value = nameOf(key);
+  $('nameDlg').showModal();
+  $('friendIn').select();
+}
+function saveName() {
+  const key = $('nameDlg').dataset.key;
+  const name = $('friendIn').value.trim() || friendOf(key).name;
+  pony.friendNames = pony.friendNames || {};
+  pony.friendNames[key] = name;
+  $('nameDlg').close();
+  say('Welcome to the paddock, ' + name + '!', 4000);
+  save(); renderFriends(); draw();
+  setTimeout(nextName, 300);
+}
+function pickFriend(key) {
+  const f = friendOf(key);
+  if (pony.friend === key) { pony.friend = null; say(nameOf(key) + ' went home for a nap.'); }
+  else { pony.friend = key; say(nameOf(key) + ' the ' + f.kind + ' came to visit!'); }
+}
+function patFriend() {
+  const f = friendOf(pony && pony.friend); if (!f || handsBusy()) return;
+  say(nameOf(f.key) + ': "' + f.says[Math.floor(Math.random() * f.says.length)] + '"', 2500);
+  const b = $('fbob'); b.classList.remove('hop'); void scene.offsetWidth; b.classList.add('hop');
+  if (f.key === 'dog') {   // the dog sticks its tongue out and pants for a couple of seconds
+    $('friendSpot').classList.add('tongue-out');
+    clearTimeout(tongueTimer);
+    tongueTimer = setTimeout(() => $('friendSpot').classList.remove('tongue-out'), TONGUE_SECONDS * 1000);
+    // shh! tapping the dog while the pony sleeps might give it a fright
+    if (pony.asleep && Math.random() < DOG_WAKES_PONY_CHANCE) {
+      const secs = FRIGHT_SECONDS[0] + Math.random() * (FRIGHT_SECONDS[1] - FRIGHT_SECONDS[0]);
+      frightUntil = Date.now() + secs * 1000;
+      say('WOOF! ' + nameOf('dog') + ' gave ' + pony.name + ' a fright!', secs * 1000);
+      hop(); draw();
+      clearTimeout(frightTimer);
+      frightTimer = setTimeout(() => {   // ...then the pony settles back down to sleep
+        if (pony && pony.asleep) { say(pony.name + ' yawns and drifts back to sleep...', 3000); draw(); }
+      }, secs * 1000 + 50);
+    }
+  }
+}
+let tongueTimer = null, frightTimer = null, frightUntil = 0;
+// make each friend the size set in FRIEND_SIZE (they grow from their feet, so they stay standing on the grass)
+document.querySelectorAll('#friendSpot .friend').forEach(g => {
+  const kind = [...g.classList].find(c => c !== 'friend');
+  g.setAttribute('transform', `scale(${FRIEND_SIZE[kind] || 1})`);
+});
+
+// ---- drawing the decorations that are made of lots of repeated bits ----
+$('rainbow').innerHTML = ['#ff5d5d', '#ff9f43', '#ffd23f', '#5cc45c', '#3fb8ff', '#8f5bff']
+  .map((c, i) => { const r = 230 - i * 10; return `<path d="M${300 - r} 262 A${r} ${r} 0 0 1 ${300 + r} 262" stroke="${c}"/>`; }).join('');
+$('bunting').innerHTML = '<path d="M0 30 Q300 90 600 30" fill="none" stroke="#fff" stroke-width="1.5"/>' +
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => {
+    const t = i / 10, x = 600 * t, y = 30 + 120 * t * (1 - t);
+    const c = ['#ff5fa8', '#ffd23f', '#3fb8ff', '#5cc45c', '#a66bff'][i % 5];
+    return `<path d="M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 18}Z" fill="${c}"/>`;
+  }).join('');
+$('lanterns').innerHTML = [[24, 200], [94, 196], [164, 200], [434, 196], [504, 198], [574, 196]]
+  .map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y - 8}" r="15" fill="#ffd86b"/><rect x="${x - 5}" y="${y - 15}" width="10" height="13" rx="3" fill="#ffd86b" stroke="#c9a03a"/>`).join('');
+$('flowerbed').innerHTML = [[452, 300, '#ff8fc4'], [468, 309, '#fff'], [484, 299, '#c39bff'], [500, 308, '#ffb703'], [516, 300, '#ff5d5d'], [532, 310, '#ff8fc4']]
+  .map(([x, y, c]) => `<path d="M${x} ${y} v14" stroke="#4a9a3a" stroke-width="2"/><ellipse cx="${x + 4}" cy="${y + 9}" rx="4" ry="2" fill="#5cc45c"/><circle cx="${x}" cy="${y}" r="6" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.4" fill="#ffd23f"/>`).join('');
+$('crown').innerHTML = '<path d="M206 54 Q228 38 250 56" stroke="#5cc45c" stroke-width="3" fill="none"/>' +
+  [[207, 52, '#ff8fc4'], [216, 45, '#fff'], [226, 41, '#ffb703'], [236, 42, '#ff8fc4'], [245, 48, '#fff'], [250, 56, '#c39bff']]
+  .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.2" fill="#ffd23f"/>`).join('');
+
+// ---- the shop ----
+const TABS = [['saddle', 'Saddles'], ['hat', 'Hats & bows'], ['stable', 'Stables'], ['decor', 'Decorations'], ['tool', 'Tools']];
+let shopTab = 'saddle';
+const itemOf = key => SHOP.find(i => i.key === key);
+const inUse = it => it.type === 'decor' ? pony.decor.includes(it.key) : pony[it.type] === it.key;
+
+// older saves don't have shop things yet, so fill them in
+function fixup(p) {
+  p.coins = p.coins || 0;
+  p.owned = p.owned || ['stable-rusty'];
+  p.decor = p.decor || [];
+  p.poos = p.poos || [];
+  if (p.hooves == null) p.hooves = 100;
+  if (!p.shoes) p.shoes = 'standard';
+  p.pooClock = p.pooClock || 0;
+  if (p.stable === undefined) p.stable = 'stable-rusty';
+}
+
+// show or hide every saddle, hat, stable and decoration in the paddock
+function currentLook() {
+  // start with what the pony really has...
+  const look = pony
+    ? { saddle: pony.saddle, hat: pony.hat, stable: pony.stable, decor: [...pony.decor] }
+    : { saddle: null, hat: null, stable: 'stable-rusty', decor: [] };
+  // ...then swap in the item being previewed, if there is one
+  const p = itemOf(preview);
+  if (p) { if (p.type === 'decor') look.decor.push(p.key); else look[p.type] = p.key; }
+  return look;
+}
+
+// ---- the fancy rating ----
+function fancyPoints() {
+  if (!pony) return 0;
+  const look = currentLook();
+  let points = 0;
+  for (const key of [look.saddle, look.hat, look.stable, ...look.decor]) points += (itemOf(key) || {}).fancy || 0;
+  points += pony.clean >= 80 ? FANCY_CLEAN_BONUS : pony.clean >= 50 ? 1 : 0;   // a clean pony looks fancier
+  points -= (pony.poos || []).length;                                            // poos are NOT fancy!
+  points += shoeOf().fancy;                                                      // golden horseshoes!
+  return Math.max(0, points);
+}
+const fancyStars = () => Math.min(5, Math.round(fancyPoints() / FANCY_FOR_5_STARS * 10) / 2);
+let fancyLevel = -1;
+function drawFancy() {
+  const stars = fancyStars(), level = Math.floor(stars);
+  $('starFill').style.width = (stars / 5 * 100) + '%';
+  $('stars').setAttribute('aria-label', stars + ' out of 5 stars');
+  $('fancyWord').textContent = FANCY_WORDS[level];
+  // tell everyone when your pony gets fancier (but not while just trying things on)
+  if (fancyLevel >= 0 && level > fancyLevel && !preview) {
+    say(pony.name + ' is looking ' + FANCY_WORDS[level].toLowerCase() + ' now!', 3500);
+    pop('★', '#ffc93c', 6);
+  }
+  if (!preview) fancyLevel = level;
+  if (stars >= 4 && Math.random() < 0.2) pop('✦', '#ffd23f', 1);   // very fancy ponies sparkle
+}
+
+function applyLook() {
+  const look = currentLook(), p = itemOf(preview);
+  const on = new Set([look.saddle, look.hat, look.stable, ...look.decor]);
+  const s = itemOf(look.saddle);
+  if (s) { on.add('anysaddle'); scene.style.setProperty('--pad', s.pad); scene.style.setProperty('--seat', s.seat); }
+  for (const el of scene.querySelectorAll('[data-item]')) el.style.display = on.has(el.dataset.item) ? '' : 'none';
+  $('pvBadge').hidden = !p;
+  if (pony) drawFancy(); else fancyLevel = -1;
+}
+
+// ---- previewing: try something on for a few seconds before buying ----
+const PREVIEW_SECONDS = 8;
+let preview = null, previewTimer = 0;
+function stopPreview() { clearTimeout(previewTimer); preview = null; applyLook(); renderShop(); }
+function tryOn(key) {
+  if (preview === key) return stopPreview();
+  const it = itemOf(key);
+  preview = key;
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(stopPreview, PREVIEW_SECONDS * 1000);
+  say('This is how the ' + it.name.toLowerCase() + ' looks! Buy it to keep it.', 4000);
+  applyLook(); showScene();
+}
+// if the paddock has scrolled off the top of the screen, bring it back so you can see
+function showScene() {
+  if (scene.getBoundingClientRect().bottom < 60) scene.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderShop() {
+  if (!pony) return;
+  $('coinCount').innerHTML = '<i class="coin"></i>' + pony.coins + ' coins';
+  $('tabs').innerHTML = TABS.map(([k, label]) =>
+    `<button type="button" data-t="${k}" aria-pressed="${k === shopTab}">${label}</button>`).join('');
+  $('items').innerHTML = SHOP.filter(it => it.type === shopTab).map(it => {
+    let note, btn;
+    if (!pony.owned.includes(it.key)) {
+      const short = it.price - pony.coins;
+      note = it.price + ' coins';
+      btn = `<div class="btns">` + (it.type === 'tool' ? '' : `<button type="button" data-k="${it.key}" data-try="1" class="${preview === it.key ? 'on' : ''}">${preview === it.key ? 'Stop' : 'Try'}</button>`) +
+        `<button type="button" class="buy" data-k="${it.key}" ${short > 0 ? 'disabled' : ''}>${short > 0 ? 'Need ' + short : 'Buy'}</button></div>`;
+    } else if (inUse(it)) {
+      note = it.type === 'decor' ? 'In the paddock' : 'In use';
+      btn = `<button type="button" class="on" data-k="${it.key}">${it.type === 'decor' || it.type === 'stable' || it.type === 'tool' ? 'Put away' : 'Take off'}</button>`;
+    } else {
+      note = 'Yours!';
+      btn = `<button type="button" data-k="${it.key}">${it.type === 'decor' || it.type === 'stable' ? 'Put out' : it.type === 'tool' ? 'Use it' : 'Put on'}</button>`;
+    }
+    let fz = it.fancy ? `<span class="fz">★ +${it.fancy} fancy</span>` : '';
+    if (it.sleep) fz += `<span class="zz">${restText(it.sleep)}</span>`;
+    fz += abilityTags(it);
+    return `<div class="item"><b>${it.name}</b><span class="price">${note}</span>${fz}${btn}</div>`;
+  }).join('');
+}
+
+function useItem(it, forceOn) {
+  if (it.type === 'decor') {
+    const has = pony.decor.includes(it.key);
+    if (has && !forceOn) pony.decor = pony.decor.filter(d => d !== it.key);
+    else if (!has) pony.decor.push(it.key);
+  } else {
+    pony[it.type] = (pony[it.type] === it.key && !forceOn) ? null : it.key;
+  }
+}
+
+function shopClick(key) {
+  const it = itemOf(key);
+  clearTimeout(previewTimer); preview = null;
+  if (!pony.owned.includes(key)) {
+    if (pony.coins < it.price) return say('You need ' + (it.price - pony.coins) + ' more coins for that.');
+    pony.coins -= it.price;
+    pony.owned.push(key);
+    useItem(it, true);
+    say(it.type === 'tool' ? 'Ta-da! ' + riderOr().name + ' has a new ' + it.name.toLowerCase() + '!' : 'Ta-da! ' + pony.name + ' loves the ' + it.name.toLowerCase() + '!', 4000);
+    pop('★', '#ffc93c', 8);
+  } else {
+    useItem(it, false);
+    say(inUse(it) ? 'Ooh, ' + it.name.toLowerCase() + '!' : 'Put away the ' + it.name.toLowerCase() + '.');
+  }
+  showScene();
+}
+
+// ---- the care buttons ----
+function feed() {
+  if (pony.food > 95) return say(pony.name + ' is full! Maybe later.');
+  pony.food = clamp(pony.food + 30); pony.fun = clamp(pony.fun + 3); earn();
+  pony.pooClock += 4;   // what goes in must come out... a bit sooner!
+  say(riderOr().name + ' brings ' + pony.name + ' an apple...', 2500);
+  riderDo('feed', { arrive: () => { say('Crunch crunch! Yummy apple!'); pop('♥', '#ff9f43'); } });
+}
+function play() {
+  if (pony.energy < 15) return say(pony.name + ' is too tired to play. Maybe a nap?');
+  pony.fun = clamp(pony.fun + 25); pony.energy = clamp(pony.energy - 12);
+  pony.clean = clamp(pony.clean - 10); pony.food = clamp(pony.food - 5); earn();
+  pony.hooves = clamp(pony.hooves - shoeOf().wear);   // running about wears the shoes a little
+  say(riderOr().name + ' grabs a ball...', 2500);
+  riderDo('play', { arrive: () => { say('Wheee! Catch the ball!'); pop('♥', '#ff5fa8', 6); } });
+}
+function brush() {
+  if (pony.clean > 95) return say(pony.name + ' is already super shiny!');
+  pony.clean = clamp(pony.clean + 35); pony.fun = clamp(pony.fun + 5); earn();
+  say(riderOr().name + ' fetches the brush...', 2500);
+  riderDo('brush', { arrive: () => { say('Brush brush... so sparkly!'); pop('✦', '#4cc9f0', 6); } });
+}
+// how many milliseconds until the next mint is ready (0 = ready now)
+const mintWait = () => Math.max(0, (pony.lastMint || 0) + MINT_COOLDOWN_HOURS * 3600000 - Date.now());
+function mint() {
+  const wait = mintWait();
+  if (wait > 0) return say('No more mints yet! The next one is ready in ' + timeLeft(wait) + '.');
+  pony.lastMint = Date.now();
+  pony.energy = clamp(pony.energy + MINT_ENERGY); pony.fun = clamp(pony.fun + 5);
+  say(riderOr().name + ' has a mint treat for ' + pony.name + '...', 2500);
+  riderDo('mint', {
+    arrive: () => { say('Crunch! Minty fresh! ' + pony.name + ' feels full of beans!', 4000); pop('✦', '#3ccf8e', 7); },
+    done: () => hop()
+  });
+}
+function timeLeft(ms) {
+  const m = Math.ceil(ms / 60000), h = Math.floor(m / 60);
+  return h ? h + 'h ' + (m % 60) + 'm' : m + 'm';
+}
+function toggleSleep() {
+  pony.asleep = !pony.asleep;
+  const st = itemOf(pony.stable);
+  say(pony.asleep
+    ? 'Goodnight, ' + pony.name + '...' + (st && st.sleep > 1 ? ' The ' + st.name.toLowerCase() + ' helps them rest faster.' : '')
+    : pony.name + ' yawns and stretches.', 4000);
+}
+function pat() {
+  if (!pony || pony.asleep || handsBusy()) return;
+  pony.fun = clamp(pony.fun + 3);
+  say(HAPPY_WORDS[Math.floor(Math.random() * HAPPY_WORDS.length)].replace('NAME', pony.name), 2500);
+  pop('♥', '#ff5fa8', 2);
+}
+function act(fn) { return () => { if (!pony) return; fn(); save(); draw(); }; }
+
+// ---- drawing everything on screen ----
+$('stats').innerHTML = STATS.map(s =>
+  `<div class="stat"><span>${s.label}</span><div class="track"><div class="fill" id="bar-${s.key}" style="background:${s.color}"></div></div><span class="val" id="val-${s.key}"></span></div>`
+).join('') +
+  `<div class="stat fancyrow"><span>Fancy</span><div class="fstars" id="stars" role="img"><div class="starfill" id="starFill"></div></div><span id="fancyWord"></span></div>`;
+
+// is this colour light? (used to pick spot and patch colours that show up on the coat)
+function isLight(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return 0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 150;
+}
+function paint(coat, mane, breed) {
+  scene.style.setProperty('--coat', coat);
+  scene.style.setProperty('--mane', mane);
+  scene.style.setProperty('--patch', isLight(coat) ? '#7a4a32' : '#fffaf2');
+  scene.style.setProperty('--spot', isLight(coat) ? '#4a3030' : '#fffaf2');
+  scene.dataset.breed = breed;
+}
+
+function draw() {
+  if (!pony) return;
+  for (const s of STATS) {
+    $('bar-' + s.key).style.width = pony[s.key] + '%';
+    $('val-' + s.key).textContent = Math.round(pony[s.key]);
+  }
+  const lowest = Math.min(...STATS.map(s => pony[s.key]));
+  const fright = pony.asleep && Date.now() < frightUntil;   // the dog gave the sleeping pony a fright!
+  const mood = fright ? 'shock' : pony.asleep ? 'sleep' : lowest < 20 ? 'sad' : average() > 70 ? 'happy' : 'ok';
+  $('mouth').setAttribute('d', {
+    happy: 'M244 102 Q252 111 261 103', ok: 'M245 104 Q252 108 259 104',
+    sad: 'M245 108 Q252 102 259 108', sleep: 'M246 105 Q252 107 258 105',
+    shock: 'M248 105 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0'
+  }[mood]);
+  vis('eyeOpen', mood !== 'sleep' && mood !== 'shock');
+  vis('eyeShut', mood === 'sleep');
+  vis('eyeShock', mood === 'shock');
+  vis('tear', mood === 'sad');
+  $('dirt').style.opacity = pony.clean < 60 ? (60 - pony.clean) / 60 : 0;
+  vis('zzz', pony.asleep && !fright);
+  vis('shock', fright);
+  scene.classList.toggle('night', pony.asleep);
+  scene.dataset.friend = pony.friend || '';
+  applyLook(); renderPoos();
+  // horseshoes: their colour, and one goes missing when they're worn out
+  scene.style.setProperty('--shoe', shoeOf().color);
+  document.querySelector('#legs .shoe').style.display = pony.hooves < 25 ? 'none' : '';
+  $('muckTxt').textContent = 'Muck out' + (pony.poos.length ? ' (' + pony.poos.length + ')' : '');
+  const wait = mintWait();
+  $('mintTxt').innerHTML = wait ? 'Next mint<small class="sub">in ' + timeLeft(wait) + '</small>' : 'Mint treat';
+  $('mint').disabled = pony.asleep || wait > 0;
+  $('sleepTxt').textContent = pony.asleep ? 'Wake up' : 'Sleep';
+  for (const id of ['feed', 'play', 'brush']) $(id).disabled = pony.asleep;
+  const days = Math.floor((Date.now() - pony.born) / 86400000);
+  $('age').textContent = breedOf(pony.breed).name + ' · ' +
+    (days === 0 ? 'brand new today!' : days === 1 ? '1 day old' : days + ' days old');
+  if (Date.now() > sayUntil) $('bubble').textContent = moodWords();
+}
+
+// ---- the adopt screen: colour buttons and the name box ----
+function swatches(boxId, colours, onPick) {
+  const box = $(boxId);
+  box.innerHTML = colours.map((c, i) =>
+    `<button type="button" style="background:${c}" aria-label="Colour ${i + 1}" aria-pressed="${i === 0}" data-c="${c}"></button>`).join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of box.children) x.setAttribute('aria-pressed', x === b);
+    onPick(b.dataset.c);
+  });
+}
+swatches('coatSw', COATS, c => { pickCoat = c; paint(pickCoat, pickMane, pickBreed); });
+swatches('maneSw', MANES, c => { pickMane = c; paint(pickCoat, pickMane, pickBreed); });
+
+// the breed buttons
+$('breedPick').innerHTML = BREEDS.map((b, i) =>
+  `<button type="button" aria-pressed="${i === 0}" data-b="${b.key}">${b.name}</button>`).join('');
+$('breedFact').textContent = BREEDS[0].fact;
+$('breedPick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of $('breedPick').children) x.setAttribute('aria-pressed', x === b);
+  pickBreed = b.dataset.b;
+  $('breedFact').textContent = breedOf(pickBreed).fact;
+  paint(pickCoat, pickMane, pickBreed);
+});
+
+$('adoptForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('nameIn').value.trim();
+  if (!name) return say('I need a name first!');
+  pony = { name, coat: pickCoat, mane: pickMane, breed: pickBreed, born: Date.now(),
+           food: 80, fun: 80, energy: 80, clean: 80, asleep: false, coins: STARTING_COINS };
+  fixup(pony);
+  save(); showCare();
+  say('Hooray! My name is ' + name + '!'); pop('♥', '#ff5fa8', 8); hop(); draw();
+  if (!rider) setTimeout(openRider, 1500);   // next: make your rider
+});
+
+function showCare() {
+  $('adopt').hidden = true; $('care').hidden = false;
+  $('title').textContent = pony.name + '’s Paddock';
+  paint(pony.coat, pony.mane, pony.breed || 'classic');
+  fixup(pony);
+  renderFriends(); renderShop(); applyLook();
+}
+function showAdopt() {
+  pony = null; sayUntil = 0;
+  $('adopt').hidden = false; $('care').hidden = true;
+  $('title').textContent = 'Lily’s Pony Pals'; $('age').textContent = 'A pony is waiting for you';
+  $('bubble').textContent = 'Hello! Will you give me a name?';
+  scene.classList.remove('night'); vis('zzz', false); scene.dataset.friend = '';
+  vis('eyeOpen', true); vis('eyeShut', false); vis('tear', false); vis('eyeShock', false); vis('shock', false);
+  $('dirt').style.opacity = 0; $('mouth').setAttribute('d', 'M244 102 Q252 111 261 103');
+  $('nameIn').value = ''; paint(pickCoat, pickMane, pickBreed); applyLook(); renderPoos();
+}
+
+// ---- buttons ----
+$('feed').addEventListener('click', act(feed));
+$('play').addEventListener('click', act(play));
+$('brush').addEventListener('click', act(brush));
+$('sleep').addEventListener('click', act(toggleSleep));
+$('pony').addEventListener('click', act(pat));
+$('friendSpot').addEventListener('click', patFriend);
+$('muck').addEventListener('click', act(muckOut));
+$('mint').addEventListener('click', act(mint));
+$('poos').addEventListener('click', e => { const p = e.target.closest('.poo'); if (p && !handsBusy()) scoopOne(Number(p.dataset.i)); });
+$('nameForm').addEventListener('submit', e => { e.preventDefault(); saveName(); });
+$('nameDlg').addEventListener('cancel', () => setTimeout(nextName, 300));   // pressed Esc: keeps the old name
+$('renameBtn').addEventListener('click', () => { if (pony && pony.friend) askName(pony.friend); });
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return;
+  shopTab = b.dataset.t; renderShop();
+});
+$('items').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b || !pony) return;
+  if (b.dataset.try) { tryOn(b.dataset.k); renderShop(); return; }
+  shopClick(b.dataset.k); save(); draw(); renderShop();
+});
+$('flist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]'); if (!b || !pony) return;
+  pickFriend(b.dataset.f); save(); draw(); renderFriends();
+});
+$('restart').addEventListener('click', () => { $('byeTxt').textContent = 'Say goodbye to ' + pony.name + ' and start over?'; $('byeDlg').showModal(); });
+$('byeNo').addEventListener('click', () => $('byeDlg').close());
+$('byeYes').addEventListener('click', () => {
+  $('byeDlg').close();
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  riderJobs.length = 0; job = null;
+  clearTimeout(previewTimer); preview = null;
+  showAdopt();
+});
+
+/* ============================================================
+   YOUR RIDER
+   ============================================================ */
+const RIDER_KEY = 'pony-pals-rider';   // saved on its own, so your rider stays even with a new pony
+const DEFAULT_RIDER = { name: 'Rider', skin: SKINS[1], hair: HAIRS[1], style: 'Ponytail', hat: RIDING_HATS[0], top: JACKETS[0] };
+let rider = (() => { try { return JSON.parse(localStorage.getItem(RIDER_KEY)); } catch (e) { return null; } })();
+const riderOr = () => rider || DEFAULT_RIDER;
+let draft = null;   // the rider being designed on the "Create your rider" screen
+
+// draws the rider. pose 'stand' = standing (feet at 0,0); 'ride' = sitting on a saddle (hips at 0,0)
+function riderSvg(r, pose) {
+  const ride = pose === 'ride', jod = '#f3ecdc', boot = '#3a2a2a', hair = esc(r.hair), skin = esc(r.skin);
+  const backHair = {
+    Ponytail: `<path d="M-8 -92 Q-25 -88 -20 -62 Q-14 -71 -9 -80Z" fill="${hair}"/>`,
+    Plaits: `<g fill="${hair}"><circle cx="-6" cy="-80" r="3.6"/><circle cx="-7" cy="-74" r="3.6"/><circle cx="-7.5" cy="-68" r="3.6"/><circle cx="-8" cy="-62" r="3.4"/></g><rect x="-11" y="-59" width="6" height="3" rx="1.5" fill="${esc(r.top)}"/>`,
+    Bob: `<ellipse cx="-3" cy="-84" rx="13" ry="13.5" fill="${hair}"/>`,
+    Long: `<path d="M-9 -96 Q-21 -72 -15 -52 L-3 -55 Q-7 -72 -2 -92Z" fill="${hair}"/>`,
+    Curly: `<g fill="${hair}"><circle cx="-9" cy="-92" r="6"/><circle cx="-13" cy="-83" r="6"/><circle cx="-11" cy="-74" r="5.5"/><circle cx="-5" cy="-70" r="4.5"/></g>`,
+    Short: ''
+  }[r.style] || '';
+  const arm = ride
+    ? `<path d="M1 -68 L9 -56 L18 -53" stroke="${esc(r.top)}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="-53" r="3.5" fill="${skin}"/>`
+    : `<g class="rarm"><path d="M1 -68 L5 -46" stroke="${esc(r.top)}" stroke-width="7" stroke-linecap="round"/><g class="rprop" transform="translate(5.5 -44)"></g><circle cx="5.5" cy="-44" r="3.5" fill="${skin}"/></g>`;
+  const upper = `
+    ${backHair}
+    <rect x="-2" y="-77" width="7" height="8" fill="${skin}"/>
+    <rect x="-10" y="-72" width="20" height="34" rx="8" fill="${esc(r.top)}"/>
+    <path d="M-2 -72 L3 -65 L8 -72Z" fill="#fff"/>
+    <circle cx="2" cy="-86" r="12" fill="${skin}"/>
+    <circle cx="-2" cy="-85" r="2.6" fill="${skin}"/>
+    <path d="M1 -96 Q9 -95 13 -90 L13 -96Z" fill="${hair}"/>
+    <circle cx="8" cy="-87" r="2.6" fill="#fff" stroke="none"/><circle cx="8.6" cy="-87" r="1.7" fill="#2b2340" stroke="none"/>
+    <circle cx="7" cy="-82" r="2.4" fill="#ff8fb8" opacity=".5" stroke="none"/>
+    <path d="M8 -80 Q10 -78.6 12.2 -80" stroke="#c0485e" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M-11 -90 A13 13 0 0 1 15 -90 Z" fill="${esc(r.hat)}"/>
+    <path d="M13 -91 Q20 -91 22 -88 L13 -88Z" fill="${esc(r.hat)}"/>
+    <circle cx="2" cy="-103" r="1.8" fill="${esc(r.hat)}"/>
+    ${arm}`;
+  if (ride) return `
+    <path d="M-2 -2 L10 14 L7 30" stroke="${jod}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8.5 22 L6.5 33" stroke="${boot}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M4 36 h9" stroke="${boot}" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(0 38)">${upper}</g>`;
+  const leg = (x, i) => `<g class="rleg" data-x="${x + 4}"><rect x="${x}" y="-40" width="8" height="40" rx="4" fill="${i ? jod : '#e6dcc6'}"/><rect x="${x}" y="-14" width="8" height="14" rx="3" fill="${boot}"/><rect x="${x}" y="-4" width="12" height="4" rx="2" fill="${boot}"/></g>`;
+  return leg(-6, 0) + leg(-1, 1) + upper;
+}
+
+// the "Create your rider" screen
+function riderRow(id, values, field, words) {
+  $(id).innerHTML = values.map((v, i) => words
+    ? `<button type="button" data-v="${v}" aria-pressed="${draft[field] === v}">${v}</button>`
+    : `<button type="button" data-v="${v}" aria-pressed="${draft[field] === v}" style="background:${v}" aria-label="${field} colour ${i + 1}"></button>`).join('');
+}
+function renderRiderDlg() {
+  riderRow('rSkin', SKINS, 'skin'); riderRow('rHair', HAIRS, 'hair'); riderRow('rStyle', HAIR_STYLES, 'style', true);
+  riderRow('rHat', RIDING_HATS, 'hat'); riderRow('rTop', JACKETS, 'top');
+  $('riderPrev').innerHTML = riderSvg(draft, 'stand');
+}
+function openRider() {
+  draft = { ...riderOr() };
+  $('riderName').value = rider ? rider.name : '';
+  $('riderTitle').textContent = rider ? 'Edit your rider' : 'Now create your rider!';
+  renderRiderDlg();
+  if (!$('riderDlg').open) $('riderDlg').showModal();
+}
+$('riderDlg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  draft[b.parentElement.dataset.field] = b.dataset.v;
+  renderRiderDlg();
+});
+$('riderForm').addEventListener('submit', e => {
+  e.preventDefault();
+  draft.name = $('riderName').value.trim() || 'Rider';
+  rider = draft;
+  try { localStorage.setItem(RIDER_KEY, JSON.stringify(rider)); } catch (err) {}
+  $('riderDlg').close();
+  paintRider();
+  if (pony) say('Nice to meet you, ' + rider.name + '!', 3500);
+});
+$('riderBtn').addEventListener('click', openRider);
+
+// the rider who visits the paddock
+let riderLegs = [];
+function paintRider() {
+  $('riderBody').innerHTML = riderSvg(riderOr(), 'stand');
+  riderLegs = [...document.querySelectorAll('#riderBody .rleg')];
+}
+paintRider();
+$('riderSpot').addEventListener('click', () => {
+  if (!pony || !rider) return;
+  const line = RIDER_SAYS[Math.floor(Math.random() * RIDER_SAYS.length)].replace('PONY', pony.name);
+  say(rider.name + ': "' + line + '"', 2800);
+  pony.fun = clamp(pony.fun + 2); pop('♥', '#ff5fa8', 2);
+});
+
+/* ============================================================
+   THE FARRIER
+   ============================================================ */
+const FARRIER_LOOK = { skin: '#e0ac69', hair: '#5a3825', style: 'Short', hat: '#7a4a2a', top: '#4a6fa5' };
+$('farrierBody').innerHTML = riderSvg(FARRIER_LOOK, 'stand') +
+  '<path d="M-9 -64 H9 V-30 Q0 -26 -9 -30Z" fill="#8a5a3a"/>' +                              // leather apron
+  '<path d="M5 -46 l9 -9" stroke="#6b5a4a" stroke-width="2.5"/><rect x="11" y="-60" width="8" height="5" rx="1" fill="#6c7a89" transform="rotate(45 15 -57)"/>';   // hammer
+const farrierLegs = [...document.querySelectorAll('#farrierBody .rleg')];
+
+function openFarrier() {
+  if (!pony) return;
+  renderFarrier();
+  $('farrierDlg').showModal();
+}
+function renderFarrier() {
+  const now = shoeOf();
+  $('farrierNow').textContent = 'Hooves: ' + Math.round(pony.hooves) + ' out of 100 · Wearing: ' + now.name + ' · You have ' + pony.coins + ' coins';
+  $('shoeList').innerHTML = SHOES.map(s => {
+    const fine = s.key === now.key && pony.hooves >= 95;
+    const short = s.price - pony.coins;
+    const label = fine ? 'Still like new' : short > 0 ? 'Need ' + short + ' more' : 'Fit · ' + s.price + ' coins';
+    return `<div class="item"><b>${s.name}</b><span class="price">${s.desc}</span>` +
+      (s.fancy ? `<span class="fz">★ +${s.fancy} fancy</span>` : '') + abilityTags(s) +
+      `<button type="button" class="buy" data-shoe="${s.key}" ${fine || short > 0 ? 'disabled' : ''}>${label}</button></div>`;
+  }).join('');
+}
+$('shoeList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-shoe]'); if (!b) return;
+  const s = SHOES.find(x => x.key === b.dataset.shoe);
+  if (pony.coins < s.price) return;
+  pony.coins -= s.price;
+  pony.shoes = s.key;
+  pony.hooves = 100;
+  save(); draw(); renderShop();
+  $('farrierDlg').close();
+  startFarrierVisit(s);
+});
+$('farrierClose').addEventListener('click', () => $('farrierDlg').close());
+$('farrier').addEventListener('click', openFarrier);
+
+// the farrier's visit: walk in, work on the hooves, walk off again
+const fv = { state: 'off', x: 640, dir: -1, target: 0, until: 0, t: 0, clink: 0 };
+function startFarrierVisit(s) {
+  fv.state = 'in'; fv.x = 640; fv.dir = -1; fv.shoe = s;
+  fv.target = Math.max(130, Math.min(470, 300 + pm.x + pm.dir * 100));   // stand by the pony's front hooves
+  $('farrierSpot').style.display = '';
+  pm.mode = 'idle'; pm.until = performance.now() + 60000;   // the pony stands still for the farrier
+  say('The farrier is on the way!', 3000);
+  if (calm) finishFarrier();
+}
+function finishFarrier() {
+  fv.state = 'off'; $('farrierSpot').style.display = 'none'; pm.until = 0;
+  say(pony.name + ' has shiny new ' + fv.shoe.name.toLowerCase() + '!', 4000);
+  pop('✦', fv.shoe.color, 6);
+}
+function stepFarrier(now, dt) {
+  if (fv.state === 'off') return;
+  let walking = false;
+  if (fv.state === 'in' || fv.state === 'out') {
+    const gap = fv.target - fv.x, step = 60 * dt;
+    fv.dir = gap > 0 ? 1 : -1; walking = true;
+    if (Math.abs(gap) <= step) {
+      fv.x = fv.target;
+      if (fv.state === 'in') {
+        fv.state = 'work'; fv.until = now + 3600;
+        fv.dir = (300 + pm.x) > fv.x ? 1 : -1;
+        say('Clink, clink! The farrier is fitting new shoes.', 3600);
+      } else return finishFarrier();
+    } else fv.x += fv.dir * step;
+  } else if (fv.state === 'work') {
+    if (now > fv.clink) { pop('clink!', '#6c7a89', 1); fv.clink = now + 700; }
+    if (now > fv.until) { fv.state = 'out'; fv.target = 660; }
+  }
+  fv.t += walking ? dt * 9 : 0;
+  const swing = walking ? Math.sin(fv.t) * 22 : 0;
+  farrierLegs.forEach((leg, i) => leg.setAttribute('transform', `rotate(${(i ? 1 : -1) * swing} ${leg.dataset.x} -40)`));
+  const bend = fv.state === 'work' ? 2 + Math.sin(now / 150) * 2 : 0;   // a little hammering bob
+  $('farrierSpot').setAttribute('transform', `translate(${fv.x} ${318 + bend}) scale(${fv.dir} 1)`);
+}
+
+/* ============================================================
+   DRESSAGE: the riding mini game
+   ============================================================ */
+const SCORE_KEY = 'pony-pals-dressage';   // the scoreboard is saved separately, so it stays even with a new pony
+const LANES = [
+  { key: 'ArrowLeft',  label: '←', color: '#ff5fa8', turn: -90, note: 523 },
+  { key: 'ArrowDown',  label: '↓', color: '#3fb8ff', turn: 180, note: 587 },
+  { key: 'ArrowUp',    label: '↑', color: '#3ccf8e', turn: 0,   note: 659 },
+  { key: 'ArrowRight', label: '→', color: '#ffb703', turn: 90,  note: 784 }
+];
+// rosettes, like at a real show: the percentage you need for each one
+const ROSETTES = [
+  { min: 80, color: '#e63946', name: 'red',    place: '1st' },
+  { min: 70, color: '#3a6fd8', name: 'blue',   place: '2nd' },
+  { min: 60, color: '#f4c430', name: 'yellow', place: '3rd' },
+  { min: 50, color: '#3cb371', name: 'green',  place: '4th' }
+];
+const JUDGE_WORDS = { 10: 'Excellent!', 8: 'Very good', 6: 'Satisfactory', 0: 'Missed' };
+let G = null;                 // the ride happening right now
+let audio = null, muted = false;
+
+function loadScores() { try { return JSON.parse(localStorage.getItem(SCORE_KEY)) || []; } catch (e) { return []; } }
+function saveScores(s) { try { localStorage.setItem(SCORE_KEY, JSON.stringify(s)); } catch (e) {} }
+const todayKey = () => new Date().toDateString();
+const ridesLeftToday = () => pony.rideDay === todayKey() ? Math.max(0, RIDES_THAT_EARN_PER_DAY - pony.ridesToday) : RIDES_THAT_EARN_PER_DAY;
+
+// little sounds made by the computer (hoof beats and chimes)
+function beep(freq, secs, type, vol, slideTo) {
+  if (!audio || muted) return;
+  try {
+    const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, now);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + secs);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + secs);
+    o.connect(g).connect(audio.destination); o.start(now); o.stop(now + secs);
+  } catch (e) {}
+}
+
+function rosetteSvg(r, size) {
+  return `<svg viewBox="0 0 60 84" width="${size}" height="${size * 1.4}" aria-hidden="true">
+    <path d="M22 40 L13 82 L23 74 L30 82 L30 40Z M38 40 L47 82 L37 74 L30 82 L30 40Z" fill="${r.color}"/>
+    <circle cx="30" cy="30" r="25" fill="${r.color}" stroke="#0003" stroke-width="5" stroke-dasharray="3 3"/>
+    <circle cx="30" cy="30" r="15" fill="#fff"/>
+    <text x="30" y="35" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#2b2340">${r.place}</text></svg>`;
+}
+
+// put a copy of your pony (with its saddle and hat) into the arena
+// a smiley copy of your pony's drawing (with its saddle and hat) for the games
+function ponyCopy() {
+  const c = $('size').cloneNode(true);
+  c.querySelector('#mouth').setAttribute('d', 'M244 102 Q252 111 261 103');
+  c.querySelector('#eyeOpen').removeAttribute('hidden');
+  c.querySelector('#eyeShut').setAttribute('hidden', '');
+  c.querySelector('#eyeShock').setAttribute('hidden', '');
+  c.querySelector('#tear').setAttribute('hidden', '');
+  c.querySelector('#dirt').style.display = 'none';
+  c.querySelectorAll('.nk, .leg').forEach(n => n.removeAttribute('transform'));
+  c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  c.removeAttribute('id');
+  return c;
+}
+// give a game picture the same colours and breed shape as your pony
+function copyPonyLook(svg) {
+  for (const v of ['--coat', '--mane', '--patch', '--spot', '--pad', '--seat', '--shoe']) svg.style.setProperty(v, scene.style.getPropertyValue(v));
+  svg.dataset.breed = scene.dataset.breed;
+}
+function buildArenaPony() {
+  const c = ponyCopy();
+  // sit the rider in the saddle
+  const seat = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  seat.setAttribute('transform', 'translate(146 106) scale(1.4)');
+  seat.innerHTML = riderSvg(riderOr(), 'ride');
+  c.querySelector('[data-item="anysaddle"]').after(seat);
+  $('arenaPony').replaceChildren(c);
+  copyPonyLook($('arena'));
+  placeArenaPony(150, 1, 0, 0);
+}
+function placeArenaPony(x, dir, lift, swing) {
+  $('arenaPony').setAttribute('transform', `translate(${x} ${92 - lift}) scale(0.5) translate(148 0) scale(${dir} 1) translate(-148 0)`);
+  $('arenaPony').querySelectorAll('.leg').forEach((leg, i) => {
+    leg.setAttribute('transform', `rotate(${((i === 0 || i === 3) ? 1 : -1) * swing} ${leg.dataset.x} 160)`);
+  });
+}
+
+function closeRide() {
+  stopAllGames();
+  gameNow = null;
+  $('rideBox').hidden = true;
+  document.body.style.overflow = '';
+  save(); draw(); renderShop(); renderFriends();
+}
+// show one part of the games screen (and hide the others)
+const RIDE_PARTS = ['gamePick', 'rideMenu', 'ridePlay', 'rideResult', 'gameMenu', 'jumpPlay', 'scoopPlay'];
+function showRidePart(id) {
+  for (const s of RIDE_PARTS) $(s).hidden = s !== id;
+  const g = gameOf(gameNow), jumping = gameNow === 'jump';
+  $('rideTitle').textContent = !g ? 'Games' : g.key === 'dressage' ? 'Dressage arena' : g.name;
+  $('gamesBack').hidden = id === 'gamePick';
+  $('arena').style.display = gameNow === 'scoop' ? 'none' : '';
+  $('rideBox').classList.toggle('jumping', jumping);
+  $('letters').style.display = jumping ? 'none' : '';
+  $('jumpBits').style.display = jumping ? '' : 'none';
+  $('judge').setAttribute('y', jumping ? 36 : 62);
+  $('rideBox').scrollTop = 0;
+}
+// why your pony can't ride right now (or '' if it can)
+function rideProblem() {
+  return !pony.saddle ? 'You need a saddle to ride! Buy one in the shop first.'
+    : pony.asleep ? pony.name + ' is asleep. Come back when they wake up!'
+    : pony.energy < RIDE_ENERGY ? pony.name + ' is too tired to ride. Try a nap or a mint treat.'
+    : pony.hooves < RIDE_NEEDS_HOOVES ? pony.name + ' has a loose shoe! Call the farrier before riding.' : '';
+}
+function rosetteShelf() {
+  const ros = pony.rosettes || {};
+  return ROSETTES.some(r => ros[r.name])
+    ? ROSETTES.filter(r => ros[r.name]).map(r => `<span>${rosetteSvg(r, 34)} x ${ros[r.name]}</span>`).join('')
+    : '<p style="margin:0">No rosettes yet. Win one in any of the games!</p>';
+}
+
+function renderRideMenu() {
+  const why = rideProblem();
+  const left = ridesLeftToday();
+  $('rideNote').textContent = why || ('Each ride uses ' + RIDE_ENERGY + ' energy. ' +
+    (left ? 'Your next ' + (left === 1 ? 'ride earns' : left + ' rides earn') + ' coins and a heart today.' : 'Practice rides now: no more coins today, but scores still count!'));
+  pony.best = pony.best || {};
+  $('tests').innerHTML = TESTS.map((t, i) =>
+    `<button type="button" data-test="${i}" ${why ? 'disabled' : ''}>${t.name}<small>${t.desc}</small><small>Best: ${pony.best[i] != null ? pony.best[i] + '%' : 'not ridden yet'}</small></button>`).join('');
+  $('rosetteShelf').innerHTML = rosetteShelf();
+  renderScoreboard();
+}
+function renderScoreboard(highlight) {
+  const s = loadScores();
+  $('scoreboard').innerHTML = s.length ? `<table class="scores"><thead><tr><th>#</th><th>Pony</th><th>Test</th><th class="num">Score</th><th class="num">Date</th></tr></thead><tbody>` +
+    s.map((r, i) => `<tr class="${r.id === highlight ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.test)}</td><td class="num">${Number(r.pct).toFixed(1)}%</td><td class="num">${esc(r.date)}</td></tr>`).join('') +
+    '</tbody></table>' : '<p style="margin:0">No scores yet. Ride a test to get on the board!</p>';
+}
+
+// make the list of arrows for a test
+function makeNotes(t, beatMs) {
+  const notes = [];
+  let beat = 0, last = -1, same = 0;
+  for (let n = 0; n < t.notes; n++) {
+    let lane = Math.floor(Math.random() * 4);
+    if (lane === last && same >= 1) lane = (lane + 1 + Math.floor(Math.random() * 3)) % 4;  // no more than 2 the same in a row
+    same = lane === last ? same + 1 : 0; last = lane;
+    notes.push({ lane, time: beat * beatMs, done: false });
+    let step = t.step;
+    if (Math.random() < t.gapChance) step += 1;
+    if (Math.random() < t.halfChance) step = 0.5;
+    beat += step;
+  }
+  return notes;
+}
+
+function startTest(i) {
+  if (!pony.saddle || pony.asleep || pony.energy < RIDE_ENERGY || pony.hooves < RIDE_NEEDS_HOOVES) return renderRideMenu();
+  try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { audio = null; }
+  // riding uses energy, makes your pony happy, and a bit muddy
+  if (pony.rideDay !== todayKey()) { pony.rideDay = todayKey(); pony.ridesToday = 0; }
+  const pays = pony.ridesToday < RIDES_THAT_EARN_PER_DAY;
+  pony.ridesToday++;
+  pony.energy = clamp(pony.energy - RIDE_ENERGY); pony.fun = clamp(pony.fun + 15); pony.clean = clamp(pony.clean - 10);
+  pony.hooves = clamp(pony.hooves - HOOF_WEAR_PER_RIDE * shoeOf().wear);
+  save();
+  const t = TESTS[i], beatMs = 60000 / t.bpm;
+  G = { t, i, beatMs, pays, notes: makeNotes(t, beatMs), start: performance.now() + 4 * beatMs, beat: -4,
+        marks: 0, judged: 0, streak: 0, bestStreak: 0, counts: { 10: 0, 8: 0, 6: 0, 0: 0 },
+        running: true, pausedAt: 0, x: 150, dir: 1, legT: 0, hopAt: -9999, last: performance.now(),
+        flash: [0, 0, 0, 0], judge: '', judgeUntil: 0 };
+  $('hudTest').textContent = t.name;
+  updateHud();
+  showRidePart('ridePlay');
+  sizeLanes();
+  requestAnimationFrame(rideFrame);
+}
+
+function updateHud() {
+  $('hudScore').textContent = (G.judged ? (G.marks / (G.judged * 10) * 100) : 0).toFixed(1) + '%';
+  $('hudHarmony').textContent = 'Harmony x' + G.streak;
+}
+
+function judgeNote(n, diff) {
+  const marks = diff == null ? 0 : diff <= 70 ? 10 : diff <= 120 ? 8 : diff <= 200 ? 6 : 0;
+  n.done = true;
+  G.marks += marks; G.judged++; G.counts[marks]++;
+  G.streak = marks ? G.streak + 1 : 0;
+  G.bestStreak = Math.max(G.bestStreak, G.streak);
+  G.judge = marks ? MOVES[n.lane] + ': ' + JUDGE_WORDS[marks] : JUDGE_WORDS[0];
+  G.judgeUntil = performance.now() + 800;
+  if (marks) beep(LANES[n.lane].note * (marks === 10 ? 1 : 0.5), 0.18, 'sine', 0.14);
+  if (marks === 10) G.hopAt = performance.now();
+  updateHud();
+}
+
+function press(lane) {
+  if (!G || !G.running || G.pausedAt) return;
+  G.flash[lane] = performance.now();
+  const pad = $('pads').children[lane];
+  pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 120);
+  const t = performance.now() - G.start;
+  let best = null, bestDiff = 201;
+  for (const n of G.notes) {
+    if (n.done || n.lane !== lane) continue;
+    const d = Math.abs(n.time - t);
+    if (d < bestDiff) { best = n; bestDiff = d; }
+  }
+  if (best) judgeNote(best, bestDiff);   // pressing when there's no arrow nearby doesn't lose marks
+}
+
+function rideFrame(now) {
+  if (!G || !G.running) return;
+  requestAnimationFrame(rideFrame);
+  if (G.pausedAt) return;
+  const dt = Math.min(0.1, (now - G.last) / 1000); G.last = now;
+  const t = now - G.start;
+  const lastTime = G.notes[G.notes.length - 1].time;
+  // the beat: count in first ("Ready, 3, 2, 1"), then hoof beats
+  while (t >= G.beat * G.beatMs && G.beat * G.beatMs <= lastTime) {
+    if (G.beat < 0) {
+      G.judge = ['Ready...', '3', '2', '1'][G.beat + 4]; G.judgeUntil = now + G.beatMs * 0.9;
+      beep(G.beat === -1 ? 880 : 660, 0.08, 'square', 0.05);
+    } else beep(G.beat % 2 ? 200 : 240, 0.07, 'triangle', 0.18, 90);
+    G.beat++;
+  }
+  // arrows that floated past without a press are missed
+  for (const n of G.notes) if (!n.done && t - n.time > 200) judgeNote(n, null);
+  // the pony trots up and down the arena
+  G.x += G.dir * 55 * dt;
+  if (G.x > 460) G.dir = -1; else if (G.x < 40) G.dir = 1;
+  G.legT += dt * 10;
+  const since = now - G.hopAt;
+  const lift = since < 400 ? Math.sin(since / 400 * Math.PI) * 16 : Math.abs(Math.sin(G.legT)) * 3;
+  placeArenaPony(G.x, G.dir, lift, Math.sin(G.legT) * 18);
+  $('judge').textContent = now < G.judgeUntil ? G.judge : '';
+  drawLanes(t, now);
+  if (t > lastTime + 900) finishRide();
+}
+
+// ---- drawing the arrows ----
+let laneCtx = null;
+function sizeLanes() {
+  const cv = $('laneCv'), dpr = window.devicePixelRatio || 1;
+  cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+  laneCtx = cv.getContext('2d'); laneCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const laneResize = new ResizeObserver(() => { if (G) sizeLanes(); });
+laneResize.observe($('lanes'));
+function arrow(ctx, x, y, r, turn) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(turn * Math.PI / 180);
+  ctx.beginPath();
+  ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(r * 0.42, 0); ctx.lineTo(r * 0.42, r);
+  ctx.lineTo(-r * 0.42, r); ctx.lineTo(-r * 0.42, 0); ctx.lineTo(-r, 0); ctx.closePath();
+  ctx.restore();
+}
+function drawLanes(t, now) {
+  const cv = $('laneCv'), ctx = laneCtx, W = cv.clientWidth, H = cv.clientHeight;
+  if (!ctx || !W) return;
+  const lw = W / 4, top = 50, r = Math.min(lw * 0.32, 30), travel = G.t.travel;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(128,128,128,.18)'; ctx.lineWidth = 2;
+  for (let l = 1; l < 4; l++) { ctx.beginPath(); ctx.moveTo(l * lw, 0); ctx.lineTo(l * lw, H); ctx.stroke(); }
+  LANES.forEach((ln, l) => {   // the outlines at the top
+    arrow(ctx, lw * (l + 0.5), top, r, ln.turn);
+    const glow = Math.max(0, 1 - (now - G.flash[l]) / 200);
+    ctx.globalAlpha = 0.15 + glow * 0.6; ctx.fillStyle = ln.color; ctx.fill();
+    ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = ln.color; ctx.stroke();
+  });
+  for (const n of G.notes) {   // the moving arrows
+    if (n.done) continue;
+    const ahead = n.time - t;
+    if (ahead > travel) break;
+    const y = top + ahead / travel * (H - top + r);
+    arrow(ctx, lw * (n.lane + 0.5), y, r, LANES[n.lane].turn);
+    ctx.fillStyle = LANES[n.lane].color; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.stroke();
+  }
+}
+
+function finishRide() {
+  G.running = false;
+  const pct = Math.round(G.marks / (G.notes.length * 10) * 1000) / 10;
+  const ros = ROSETTES.find(r => pct >= r.min);
+  pony.best = pony.best || {}; pony.rosettes = pony.rosettes || {};
+  const newBest = pony.best[G.i] == null || pct > pony.best[G.i];
+  if (newBest) pony.best[G.i] = pct;
+  if (ros) pony.rosettes[ros.name] = (pony.rosettes[ros.name] || 0) + 1;
+  let coinsWon = 0;
+  if (G.pays) { coinsWon = Math.round(pct / 5) + COINS_PER_CARE; pony.coins += coinsWon - COINS_PER_CARE; earn(); }
+  // add to the scoreboard (top 10)
+  const id = Date.now();
+  const scores = loadScores();
+  scores.push({ id, name: pony.name, test: G.t.name, pct, date: new Date().toLocaleDateString() });
+  scores.sort((a, b) => b.pct - a.pct);
+  saveScores(scores.slice(0, 10));
+  const onBoard = scores.slice(0, 10).some(s => s.id === id);
+  save();
+  if (ros) beep(784, 0.5, 'sine', 0.12);
+  $('judge').textContent = ros ? ros.place + ' place!' : 'Well ridden!';
+  const c = G.counts;
+  $('rideResult').innerHTML = `
+    ${ros ? rosetteSvg(ros, 70) : ''}
+    <p class="big">${pct.toFixed(1)}%</p>
+    <p><b>${ros ? esc(riderOr().name) + ' and ' + esc(pony.name) + ' won a ' + ros.name + ' rosette for ' + ros.place + ' place!' : 'Well done, ' + esc(riderOr().name) + ' and ' + esc(pony.name) + '! Score 50% or more to win a rosette.'}</b></p>
+    ${newBest ? '<p>New personal best for the ' + esc(G.t.name) + '!</p>' : ''}
+    <p>Excellent x ${c[10]} &middot; Very good x ${c[8]} &middot; Satisfactory x ${c[6]} &middot; Missed x ${c[0]}</p>
+    <p>Best harmony: ${G.bestStreak} in a row</p>
+    <p>${G.pays ? 'You earned ' + coinsWon + ' coins and a friendship heart.' : 'Practice ride: no coins this time.'}</p>
+    <div class="row"><button type="button" id="rideAgain" style="background:var(--pink);color:#fff;border:0">Ride again</button><button type="button" id="rideDone">Back to paddock</button></div>
+    <h3 class="rideh">Scoreboard</h3><div id="resultBoard"></div>`;
+  renderScoreboard(onBoard ? id : null);
+  $('resultBoard').append(...$('scoreboard').childNodes);
+  showRidePart('rideResult');
+  $('rideAgain').onclick = () => { G = null; showRidePart('rideMenu'); renderRideMenu(); buildArenaPony(); $('judge').textContent = ''; };
+  $('rideDone').onclick = closeRide;
+}
+
+$('pads').innerHTML = LANES.map((l, i) => `<button type="button" data-l="${i}" style="background:${l.color}" aria-label="${MOVES[i]}">${l.label}</button>`).join('');
+$('pads').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-l]'); if (b) { e.preventDefault(); press(Number(b.dataset.l)); } });
+$('tests').addEventListener('click', e => { const b = e.target.closest('button[data-test]'); if (b) startTest(Number(b.dataset.test)); });
+$('ride').addEventListener('click', openGames);
+$('rideClose').addEventListener('click', closeRide);
+$('gamesBack').addEventListener('click', showGamePick);
+// one sound switch for all the games
+document.querySelectorAll('#muteBtn, .muteAll').forEach(b => b.addEventListener('click', () => {
+  muted = !muted;
+  document.querySelectorAll('#muteBtn, .muteAll').forEach(x => x.textContent = 'Sound: ' + (muted ? 'off' : 'on'));
+}));
+document.addEventListener('keydown', e => {
+  if ($('rideBox').hidden) return;
+  const l = LANES.findIndex(x => x.key === e.key);
+  if (l >= 0) { e.preventDefault(); if (!e.repeat) press(l); }
+  if (e.key === 'Escape') closeRide();
+});
+// pause the ride if you switch to another tab or window
+document.addEventListener('visibilitychange', () => {
+  if (!G || !G.running) return;
+  if (document.hidden) G.pausedAt = performance.now();
+  else if (G.pausedAt) { G.start += performance.now() - G.pausedAt; G.last = performance.now(); G.pausedAt = 0; }
+});
+
+/* ============================================================
+   THE GAMES MENU, ABILITIES, SHOW JUMPING AND POO PATROL
+   ============================================================ */
+const GAMES = [
+  { key: 'dressage', name: 'Dressage',     ride: true,  desc: 'Press the arrows in time to the music, like a dance.' },
+  { key: 'jump',     name: 'Show jumping', ride: true,  desc: 'Gallop round the course and leap over the fences!' },
+  { key: 'scoop',    name: 'Poo Patrol',   ride: false, desc: 'Race to scoop the poos before the paddock gets too stinky!' }
+];
+let gameNow = null;    // which game is chosen
+let J = null;          // the show jumping round happening right now
+let S = null;          // the Poo Patrol game happening right now
+const gameOf = k => GAMES.find(g => g.key === k);
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+// ---- abilities: points from the things your pony and rider use ----
+const ABILITY_NAMES = { jump: 'Jump', luck: 'Luck', scoop: 'Scoop' };
+const ABILITY_HELP = {
+  jump:  { from: 'saddles and horseshoes',
+           does: a => a ? 'Jumps last ' + Math.round(a * JUMP_PER_POINT * 100) + '% longer and go ' + Math.round(a * JUMP_HEIGHT_PER_POINT * 100) + '% higher, so fences are easier to clear' : 'Normal jumps' },
+  luck:  { from: 'hats, bows and golden horseshoes',
+           does: a => a ? 'Apples, golden horseshoes and golden poos turn up ' + Math.round(a * LUCK_PER_POINT * 100) + '% more often' : 'Normal luck' },
+  scoop: { from: 'shovels (in the Tools part of the shop)',
+           does: a => a ? 'Your rider runs ' + Math.round(a * SCOOP_SPEED_PER_POINT * 100) + '% faster and reaches ' + Math.round(a * SCOOP_REACH_PER_POINT / SCOOP_REACH * 100) + '% further' : 'Normal scooping' }
+};
+const gearList = () => [itemOf(pony.saddle), itemOf(pony.hat), itemOf(pony.tool), shoeOf()].filter(Boolean);
+function abilities() {
+  const a = { jump: 0, luck: 0, scoop: 0 };
+  for (const g of gearList()) for (const k in a) a[k] += g[k] || 0;
+  return a;
+}
+// little labels like "Jump +2" for the shop and the farrier
+function abilityTags(it) {
+  const tags = Object.keys(ABILITY_NAMES).filter(k => it[k]).map(k => `<span class="ab ab-${k}">${ABILITY_NAMES[k]} +${it[k]}</span>`).join('');
+  return tags ? `<span class="abs">${tags}</span>` : '';
+}
+function abilityBox(keys) {
+  const a = abilities(), gear = gearList();
+  return '<div class="abil">' + keys.map(k => {
+    const from = gear.filter(g => g[k]).map(g => esc(g.name) + ' +' + g[k]).join(', ');
+    return `<div><b>${ABILITY_NAMES[k]}</b><span class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= a[k] ? 'on' : ''}"></i>`).join('')}</span><b>${a[k]}</b>
+      <p>${ABILITY_HELP[k].does(a[k])}.</p>
+      <p style="opacity:.8">${from ? 'From: ' + from : 'Get ' + ABILITY_NAMES[k] + ' points from ' + ABILITY_HELP[k].from + '.'}</p></div>`;
+  }).join('') + '</div>';
+}
+
+// ---- the games menu ----
+function openGames() {
+  if (!pony) return;
+  showGamePick();
+  $('rideBox').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function stopAllGames() {
+  if (G) G.running = false;
+  if (J) J.running = false;
+  if (S) S.running = false;
+  G = J = S = null;
+}
+function showGamePick() {
+  stopAllGames(); gameNow = null;
+  buildArenaPony(); $('judge').textContent = '';
+  pony.best = pony.best || {};
+  const dressageBest = Math.max(...[0, 1, 2].map(i => pony.best[i] == null ? -1 : pony.best[i]));
+  $('gameList').innerHTML = GAMES.map(g => {
+    const best = g.key === 'dressage' ? (dressageBest >= 0 ? dressageBest + '%' : null) : pony.best[g.key] != null ? pony.best[g.key] + ' points' : null;
+    return `<button type="button" data-game="${g.key}">${g.name}<small>${g.desc}</small><small>${g.ride ? 'Needs a saddle' : 'No saddle needed'}</small>` +
+      `<span class="gbest">${best ? 'Best: ' + best : 'Not played yet'}</span></button>`;
+  }).join('');
+  showRidePart('gamePick');
+}
+function pickGame(k) {
+  stopAllGames();
+  gameNow = k;
+  buildArenaPony(); $('judge').textContent = '';
+  if (k === 'dressage') { showRidePart('rideMenu'); renderRideMenu(); }
+  else { showRidePart('gameMenu'); renderGameMenu(); }
+}
+$('gameList').addEventListener('click', e => { const b = e.target.closest('button[data-game]'); if (b) pickGame(b.dataset.game); });
+
+// only the first few games of each kind each day earn coins
+function playsLeft(k) {
+  if (pony.gameDay !== todayKey()) { pony.gameDay = todayKey(); pony.gamePlays = {}; }
+  return Math.max(0, RIDES_THAT_EARN_PER_DAY - (pony.gamePlays[k] || 0));
+}
+function usePlay(k) { const pays = playsLeft(k) > 0; pony.gamePlays[k] = (pony.gamePlays[k] || 0) + 1; return pays; }
+function initAudio() {
+  try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { audio = null; }
+}
+
+function renderGameMenu() {
+  const jump = gameNow === 'jump', g = gameOf(gameNow);
+  const why = jump ? rideProblem() : pony.asleep ? pony.name + ' is asleep. Come back when they wake up!' : '';
+  const left = playsLeft(g.key), best = (pony.best || {})[g.key];
+  const note = why || ((jump ? 'Each round uses ' + RIDE_ENERGY + ' energy. ' : '') +
+    (left ? 'Your next ' + (left === 1 ? 'game earns' : left + ' games earn') + ' coins and a heart today.' : 'Practice games now: no more coins today, but scores still count!'));
+  const how = jump
+    ? 'Your pony gallops along by itself. Press <b>Jump!</b> (or tap the arena, or press Space) just before each fence. ' +
+      'Knock down ' + JUMP_FAULTS_ALLOWED + ' fences and the round is over. It gets faster as you go! Grab apples and golden horseshoes for bonus points.'
+    : 'Your pony wanders around the paddock doing poos. Tap or drag to tell your rider where to run (or use the arrow keys), and get close to a poo to scoop it up. ' +
+      'Golden poos are worth ' + GOLDEN_POO_POINTS + ' points! Don\'t let the Pee-yew meter fill up.';
+  const need = jump ? JUMP_ROSETTE_POINTS : POO_ROSETTE_POINTS;
+  $('gameMenu').innerHTML = `
+    <p class="ridenote">${esc(note)}</p>
+    <div class="startrow"><button type="button" class="go" id="gameStart" ${why ? 'disabled' : ''}>${jump ? 'Start jumping' : 'Start scooping'}</button>
+      <span>Best: <b>${best != null ? best + ' points' : 'not played yet'}</b></span></div>
+    <div class="tip"><b>How to play:</b> ${how}<br>Rosettes: ${ROSETTES.map((r, i) => r.name + ' for ' + need[i]).join(', ')} points.</div>
+    <h3 class="rideh">Your abilities</h3>${abilityBox(jump ? ['jump', 'luck'] : ['scoop', 'luck'])}
+    <h3 class="rideh">Your rosettes</h3><div class="rosettes">${rosetteShelf()}</div>
+    <h3 class="rideh">Scoreboard</h3>${boardHtml(g.key)}`;
+  $('gameStart').onclick = jump ? startJump : startScoop;
+  if (jump) { $('course').replaceChildren(); placeJumpPony(0, 0, 0, false); drawTrack(0); }
+}
+
+// ---- scoreboards (one for each game, kept on this device) ----
+const boardKey = k => 'pony-pals-' + k;
+function loadBoard(k) { try { return JSON.parse(localStorage.getItem(boardKey(k))) || []; } catch (e) { return []; } }
+function addToBoard(k, pts) {
+  const id = Date.now(), s = loadBoard(k);
+  s.push({ id, name: pony.name, rider: riderOr().name, pts, date: new Date().toLocaleDateString() });
+  s.sort((a, b) => b.pts - a.pts);
+  const top = s.slice(0, 10);
+  try { localStorage.setItem(boardKey(k), JSON.stringify(top)); } catch (e) {}
+  return top.some(r => r.id === id) ? id : null;
+}
+function boardHtml(k, highlight) {
+  const s = loadBoard(k);
+  return s.length ? '<table class="scores"><thead><tr><th>#</th><th>Pony</th><th>Rider</th><th class="num">Points</th><th class="num">Date</th></tr></thead><tbody>' +
+    s.map((r, i) => `<tr class="${r.id === highlight ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.rider)}</td><td class="num">${Number(r.pts)}</td><td class="num">${esc(r.date)}</td></tr>`).join('') +
+    '</tbody></table>' : '<p style="margin:0">No scores yet. Play a game to get on the board!</p>';
+}
+
+// ---- the end of a game: rosettes, coins and the scoreboard ----
+function finishGame(k, pts, pays, lines) {
+  const need = k === 'jump' ? JUMP_ROSETTE_POINTS : POO_ROSETTE_POINTS;
+  const i = need.findIndex(n => pts >= n), ros = i >= 0 ? ROSETTES[i] : null;
+  pony.best = pony.best || {}; pony.rosettes = pony.rosettes || {};
+  const newBest = pony.best[k] == null || pts > pony.best[k];
+  if (newBest) pony.best[k] = pts;
+  if (ros) pony.rosettes[ros.name] = (pony.rosettes[ros.name] || 0) + 1;
+  let coinsWon = 0;
+  if (pays) { coinsWon = Math.min(GAME_MAX_COINS, Math.round(pts / GAME_COINS_PER[k])) + COINS_PER_CARE; pony.coins += coinsWon - COINS_PER_CARE; earn(); }
+  const id = addToBoard(k, pts);
+  save();
+  if (ros) beep(784, 0.5, 'sine', 0.12);
+  const who = esc(riderOr().name) + ' and ' + esc(pony.name);
+  $('rideResult').innerHTML = `
+    ${ros ? rosetteSvg(ros, 70) : ''}
+    <p class="big">${pts} points</p>
+    <p><b>${ros ? who + ' won a ' + ros.name + ' rosette for ' + ros.place + ' place!' : 'Well done, ' + who + '! Get ' + need[need.length - 1] + ' points or more to win a rosette.'}</b></p>
+    ${newBest && pts > 0 ? '<p>New personal best!</p>' : ''}
+    ${lines.map(l => '<p>' + l + '</p>').join('')}
+    <p>${pays ? 'You earned ' + coinsWon + ' coins and a friendship heart.' : 'Practice game: no coins this time.'}</p>
+    <div class="row"><button type="button" id="rideAgain" style="background:var(--pink);color:#fff;border:0">Play again</button><button type="button" id="rideDone">Back to paddock</button></div>
+    <h3 class="rideh">Scoreboard</h3>${boardHtml(k, id)}`;
+  showRidePart('rideResult');
+  $('rideAgain').onclick = () => pickGame(k);
+  $('rideDone').onclick = closeRide;
+}
+
+/* ---------------- SHOW JUMPING ---------------- */
+const JPX = 70, GY = 205, JSCALE = 0.4;   // where the pony gallops, the ground line, and how big the pony is
+const HOOF_FRONT = JPX + 82, HOOF_BACK = JPX + 38;   // the front and back of the pony's legs
+const FENCE_COLOURS = ['#e63946', '#3a86ff', '#ffb703', '#2ec4b6', '#8f5bff', '#ff5fa8'];
+$('track').innerHTML = Array.from({ length: 10 }, (_, i) =>
+  `<rect x="${i * 75}" y="121" width="6" height="22" rx="2" fill="#fff" stroke="#d8c8a8"/>` +
+  `<ellipse cx="${i * 75 + 30}" cy="${168 + (i % 3) * 14}" rx="7" ry="2" fill="#d6bb88"/><ellipse cx="${i * 75 + 58}" cy="${192 + (i % 2) * 12}" rx="5" ry="1.6" fill="#d6bb88"/>`).join('');
+const drawTrack = dist => $('track').setAttribute('transform', `translate(${-(dist % 75)} 0)`);
+
+function placeJumpPony(lift, swing, tilt, air) {
+  const ap = $('arenaPony');
+  ap.setAttribute('transform', `translate(${JPX} ${GY - 226 * JSCALE - lift}) scale(${JSCALE}) rotate(${tilt} 148 160)`);
+  ap.querySelectorAll('.leg').forEach((leg, i) => {
+    const front = leg.dataset.x > 150;   // tuck the legs up when flying over a fence
+    const turn = air ? (front ? -40 : 35) : ((i === 0 || i === 3) ? 1 : -1) * swing;
+    leg.setAttribute('transform', `rotate(${turn} ${leg.dataset.x} 160)`);
+  });
+  $('jShadow').setAttribute('rx', Math.max(12, 30 - lift * 0.2));
+}
+
+function startJump() {
+  if (rideProblem()) return renderGameMenu();
+  initAudio();
+  // riding uses energy, makes your pony happy, a bit muddy, and wears the shoes
+  pony.energy = clamp(pony.energy - RIDE_ENERGY); pony.fun = clamp(pony.fun + 15); pony.clean = clamp(pony.clean - 10);
+  pony.hooves = clamp(pony.hooves - HOOF_WEAR_PER_RIDE * shoeOf().wear);
+  const pays = usePlay('jump');
+  save();
+  const a = abilities();
+  $('course').replaceChildren();
+  J = { running: true, pays, time: 0, dist: 0, v: JUMP_START_SPEED, last: performance.now(),
+        H: JUMP_HEIGHT * (1 + a.jump * JUMP_HEIGHT_PER_POINT), T: JUMP_AIR_SECONDS * (1 + a.jump * JUMP_PER_POINT),
+        luck: 1 + a.luck * LUCK_PER_POINT, jumpT: null, buffer: -9, legT: 0,
+        fences: [], treats: [], spawnIn: 420, fenceCount: 0,
+        points: 0, cleared: 0, streak: 0, bestStreak: 0, faults: 0, apples: 0, golden: 0, ending: false,
+        judge: 'Jump just before each fence!', judgeUntil: 2.6 };
+  showRidePart('jumpPlay');
+  updateJumpHud();
+  requestAnimationFrame(jumpFrame);
+}
+function updateJumpHud() {
+  $('jHudPts').textContent = J.points + ' points';
+  $('jHudFaults').textContent = 'Poles down: ' + J.faults + ' of ' + JUMP_FAULTS_ALLOWED;
+}
+function jumpSay(text, secs = 1) { J.judge = text; J.judgeUntil = J.time + secs; }
+
+function jumpPress() {
+  if (!J || !J.running || J.ending) return;
+  const b = $('jumpBtn'); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120);
+  if (J.jumpT == null) { J.jumpT = 0; beep(440, 0.14, 'sine', 0.08, 720); }
+  else J.buffer = J.time;   // pressed just before landing: jump again as soon as the hooves touch down
+}
+
+// build a fence. kind: cross (crossed poles), upright, oxer (wide) or wall
+function makeFence(kind, h, x) {
+  const c = FENCE_COLOURS[Math.floor(Math.random() * FENCE_COLOURS.length)];
+  const fw = kind === 'oxer' ? 26 : kind === 'wall' ? 16 : 8;   // how wide the part to jump over is
+  const L = -16, R = fw + 16;
+  const pole = (y, top) => `<g${top ? ' class="top"' : ''}><rect x="${L}" y="${-y - 3}" width="${R - L}" height="6" rx="3" fill="#fff"/>` +
+    `<path d="M${L + 3} ${-y} H${R - 3}" stroke="${c}" stroke-width="6" stroke-dasharray="8 8"/></g>`;
+  const posts = `<rect x="${L - 6}" y="${-h - 14}" width="6" height="${h + 14}" rx="2" fill="#fff" stroke="${c}" stroke-width="1.5"/>` +
+    `<rect x="${R}" y="${-h - 14}" width="6" height="${h + 14}" rx="2" fill="#fff" stroke="${c}" stroke-width="1.5"/>`;
+  let art;
+  if (kind === 'wall') {
+    let bricks = '';
+    for (let y = 0; y < h - 6; y += 8) bricks += `<path d="M${L + 4} ${-y - 8} H${R - 4}" stroke="#a8432f" stroke-width="1.2"/>`;
+    art = `<rect x="${L + 4}" y="${-h + 4}" width="${R - L - 8}" height="${h - 4}" fill="#d0654a"/>${bricks}` +
+      `<rect class="top" x="${L + 2}" y="${-h - 2}" width="${R - L - 4}" height="7" rx="2" fill="#f1e3c0"/>`;
+  } else if (kind === 'cross') {
+    art = posts + `<g class="top"><path d="M${L} ${-h} L${R} -6 M${R} ${-h} L${L} -6" stroke="#fff" stroke-width="6" stroke-linecap="round"/>` +
+      `<path d="M${L} ${-h} L${R} -6 M${R} ${-h} L${L} -6" stroke="${c}" stroke-width="6" stroke-dasharray="8 8"/></g>`;
+  } else {
+    art = posts + pole(h * 0.5) + (kind === 'oxer' ? pole(h - 5) : '') + pole(h, true);
+  }
+  const flowers = `<g fill="${c}"><circle cx="${L - 10}" cy="-3" r="4"/><circle cx="${R + 10}" cy="-3" r="4"/></g><g fill="#5aa65a"><circle cx="${L - 16}" cy="-2" r="4"/><circle cx="${R + 16}" cy="-2" r="4"/></g>`;
+  const g = document.createElementNS(SVGNS, 'g');
+  g.innerHTML = flowers + art;
+  $('course').appendChild(g);
+  return { kind, h, fw, x, el: g, done: false };
+}
+function makeTreat(kind, x, y) {
+  const g = document.createElementNS(SVGNS, 'g');
+  g.innerHTML = kind === 'gold'
+    ? '<path d="M-8 -10 A8 9 0 1 1 8 -10" transform="rotate(180 0 -8)" fill="none" stroke="#ffc93c" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="-16" r="2" fill="#fff"/>'
+    : '<circle cx="0" cy="-7" r="7" fill="#ff5d5d"/><path d="M0 -14 l1 -4" stroke="#7a4a2a" stroke-width="1.5"/><ellipse cx="4" cy="-17" rx="3" ry="1.5" fill="#5cc45c"/>';
+  $('course').appendChild(g);
+  return { kind, x, y, el: g, got: false };
+}
+
+// what comes next on the course
+function addFence() {
+  const n = J.fenceCount++, lv = Math.min(1, J.time / 70);   // lv: how far into the round (0 at the start, 1 after 70 seconds)
+  let kind, h;
+  if (n < 3) { kind = n === 0 ? 'cross' : 'upright'; h = n === 0 ? 20 : 24; }
+  else {
+    const r = Math.random();
+    kind = r < 0.3 - lv * 0.2 ? 'cross' : r < 0.62 ? 'upright' : r < 0.84 ? 'oxer' : 'wall';
+    h = kind === 'cross' ? 22 : Math.round(24 + Math.random() * (10 + lv * 14));
+    if (kind === 'oxer') h = Math.min(h, 40);
+    if (kind === 'wall') h = Math.min(h, 42);
+  }
+  const x = 650 + J.spawnIn;
+  J.fences.push(makeFence(kind, h, x));
+  // the gap to the next fence. Sometimes two fences come close together (a "double")
+  const v = J.v, double = n > 4 && Math.random() < 0.12 + lv * 0.2;
+  const gap = double ? v * (J.T + 0.38) + 26 : v * (J.T + 0.7 + Math.random() * (0.9 - lv * 0.3));
+  // treats in the gap: apples on the ground or up high, and sometimes a golden horseshoe
+  if (!double && gap > 160) {
+    if (Math.random() < 0.06 * J.luck) J.treats.push(makeTreat('gold', x + gap * 0.5, 80));
+    else if (Math.random() < 0.35 * J.luck) J.treats.push(makeTreat('apple', x + gap * 0.5, Math.random() < 0.5 ? 16 : 66));
+  }
+  J.spawnIn += gap;
+}
+
+function jumpFrame(now) {
+  if (!J || !J.running) return;
+  requestAnimationFrame(jumpFrame);
+  const dt = Math.min(0.05, (now - J.last) / 1000); J.last = now;
+  J.time += dt;
+  J.v = J.ending ? Math.max(0, J.v - 260 * dt) : Math.min(JUMP_TOP_SPEED, JUMP_START_SPEED + JUMP_SPEED_UP * J.time);
+  const move = J.v * dt;
+  J.dist += move;
+  // the jump: up and over in a smooth curve
+  let lift = 0, tilt = 0, air = false;
+  if (J.jumpT != null) {
+    J.jumpT += dt;
+    const u = J.jumpT / J.T;
+    if (u >= 1) {
+      J.jumpT = null;
+      beep(140, 0.08, 'triangle', 0.12, 80);
+      if (J.time - J.buffer < 0.15 && !J.ending) { J.jumpT = 0; J.buffer = -9; beep(440, 0.14, 'sine', 0.08, 720); }
+    } else { lift = 4 * J.H * u * (1 - u); tilt = (u - 0.5) * 24; air = true; }
+  }
+  J.legT += dt * (8 + J.v / 30);
+  if (!air && J.v > 0) lift = Math.abs(Math.sin(J.legT)) * 2;
+  placeJumpPony(lift, J.v > 0 ? Math.sin(J.legT) * 26 : 0, tilt, air);
+  drawTrack(J.dist);
+  // new fences
+  if (!J.ending) { J.spawnIn -= move; if (J.spawnIn <= 0) addFence(); }
+  // the fences: cleared, or knocked down?
+  for (const f of J.fences) {
+    f.x -= move;
+    f.el.setAttribute('transform', `translate(${f.x.toFixed(1)} ${GY})`);
+    if (f.done) continue;
+    const under = f.x < HOOF_FRONT && f.x + f.fw > HOOF_BACK;
+    if (under && lift < f.h - 4) knockFence(f);
+    else if (f.x + f.fw < HOOF_BACK) clearFence(f);
+  }
+  J.fences = J.fences.filter(f => { if (f.x < -60) { f.el.remove(); return false; } return true; });
+  // treats: collect them by running (or jumping) into them
+  const middle = lift + 32;   // how high the middle of the pony is
+  for (const t of J.treats) {
+    t.x -= move;
+    t.el.setAttribute('transform', `translate(${t.x.toFixed(1)} ${(GY - t.y + Math.sin(J.time * 5 + t.x / 40) * 3).toFixed(1)})`);
+    if (!t.got && t.x > JPX + 26 && t.x < JPX + 110 && Math.abs(t.y - middle) < 32) {
+      t.got = true; t.el.remove();
+      if (t.kind === 'gold') { J.golden++; J.points += 25; jumpSay('Golden horseshoe! +25'); beep(1046, 0.25, 'sine', 0.1); }
+      else { J.apples++; J.points += 5; jumpSay('Apple! +5', 0.7); beep(880, 0.12, 'sine', 0.08); }
+      updateJumpHud();
+    }
+  }
+  J.treats = J.treats.filter(t => { if (t.got || t.x < -40) { t.el.remove(); return false; } return true; });
+  $('judge').textContent = J.time < J.judgeUntil ? J.judge : '';
+}
+function clearFence(f) {
+  f.done = true;
+  J.cleared++; J.streak++; J.bestStreak = Math.max(J.bestStreak, J.streak);
+  J.points += JUMP_POINTS_PER_FENCE;
+  if (J.streak % 5 === 0) { J.points += JUMP_STREAK_BONUS; jumpSay(J.streak + ' clear in a row! +' + JUMP_STREAK_BONUS, 1.4); beep(988, 0.3, 'sine', 0.1); }
+  else { jumpSay(['Clear!', 'Lovely!', 'Up and over!', 'Super!'][Math.floor(Math.random() * 4)], 0.7); beep(660, 0.12, 'sine', 0.08, 990); }
+  updateJumpHud();
+}
+function knockFence(f) {
+  f.done = true;
+  J.faults++; J.streak = 0;
+  const top = f.el.querySelector('.top');   // the top pole falls down
+  if (top) top.setAttribute('transform', `translate(${f.fw / 2} ${f.h - 7}) rotate(${Math.random() < 0.5 ? 9 : -9}) translate(${-f.fw / 2} 0)`);
+  beep(120, 0.3, 'square', 0.08, 60);
+  updateJumpHud();
+  if (J.faults >= JUMP_FAULTS_ALLOWED) {
+    J.ending = true;
+    jumpSay('Round over!', 9);
+    const round = J;
+    setTimeout(() => { if (J === round) finishJump(); }, 1500);
+  } else jumpSay('Oops! Pole down', 1);
+}
+function finishJump() {
+  const j = J;
+  j.running = false; J = null;
+  finishGame('jump', j.points, j.pays, [
+    'Fences cleared: ' + j.cleared + ' &middot; Best streak: ' + j.bestStreak + ' in a row',
+    'Apples: ' + j.apples + ' &middot; Golden horseshoes: ' + j.golden
+  ]);
+}
+$('jumpBtn').addEventListener('pointerdown', e => { e.preventDefault(); jumpPress(); });
+$('arena').addEventListener('pointerdown', e => { if (J && J.running) { e.preventDefault(); jumpPress(); } });
+
+/* ---------------- POO PATROL ---------------- */
+const F_TOP = 254, F_BOTTOM = 330;   // where the pony and rider can go (top to bottom)...
+let F_LEFT = 50, F_RIGHT = 550;       // ...and side to side (worked out from the screen size, see fieldEdges)
+// on narrow screens the sides of the paddock are cut off, so keep everyone inside the part you can see
+function fieldEdges() {
+  const b = $('field').getBoundingClientRect();
+  if (!b.width) return;
+  const seen = b.width / Math.max(b.width / 600, b.height / 240);
+  F_LEFT = Math.max(30, 300 - seen / 2 + 34); F_RIGHT = Math.min(570, 300 + seen / 2 - 34);
+}
+const fDepth = y => 0.85 + (y - F_TOP) / (F_BOTTOM - F_TOP) * 0.2;   // things further back look a bit smaller
+const POO_ART = '<ellipse cx="0" cy="-4" rx="13" ry="6" fill="#6e4528"/><ellipse cx="0" cy="-10" rx="9" ry="5" fill="#7d5030"/><ellipse cx="1" cy="-15" rx="5" ry="4" fill="#8d5e38"/>';
+const GOLD_POO_ART = '<ellipse cx="0" cy="-4" rx="13" ry="6" fill="#d99a00"/><ellipse cx="0" cy="-10" rx="9" ry="5" fill="#f2b705"/><ellipse cx="1" cy="-15" rx="5" ry="4" fill="#ffd84a"/>' +
+  '<path d="M14 -22 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#fff"/>';
+
+function startScoop() {
+  if (pony.asleep) return renderGameMenu();
+  initAudio();
+  const pays = usePlay('scoop');
+  pony.fun = clamp(pony.fun + 5);
+  save();
+  const a = abilities();
+  copyPonyLook($('field'));
+  const pg = $('sPony');
+  pg.innerHTML = '<ellipse cx="148" cy="224" rx="105" ry="12" fill="#0002"/>';
+  pg.appendChild(ponyCopy());
+  const rg = $('sRider');
+  rg.innerHTML = '<ellipse cx="0" cy="0" rx="18" ry="4" fill="#0002"/>' + riderSvg(riderOr(), 'stand');
+  const prop = rg.querySelector('.rprop');
+  if (prop) prop.innerHTML = shovelSvg();
+  $('sPoos').replaceChildren(); $('sFx').replaceChildren(); $('sMsg').textContent = '';
+  $('scoopWrap').querySelectorAll('.flung').forEach(n => n.remove());
+  S = { running: true, over: false, pays, time: 0, last: performance.now(),
+        speed: SCOOP_RUN_SPEED * (1 + a.scoop * SCOOP_SPEED_PER_POINT), reach: SCOOP_REACH + a.scoop * SCOOP_REACH_PER_POINT,
+        luck: 1 + a.luck * LUCK_PER_POINT,
+        pony: { x: 380, y: 280, tx: 380, ty: 280, dir: -1, wait: 0.8, legT: 0 },
+        r: { x: 150, y: 300, dir: 1, legT: 0, moving: false }, target: null, keys: new Set(),
+        poos: [], pooIn: 1.2, points: 0, scooped: 0, golden: 0, scoopT: 0, front: null,
+        legs: [...pg.querySelectorAll('.leg')], rLegs: [...rg.querySelectorAll('.rleg')], arm: rg.querySelector('.rarm') };
+  showRidePart('scoopPlay');
+  fieldEdges();
+  S.pony.x = S.pony.tx = F_RIGHT - 90; S.r.x = F_LEFT + 40;
+  fieldSay('Scoop the poos!', 1.6);
+  updateScoopHud();
+  requestAnimationFrame(scoopFrame);
+}
+function fieldSay(text, secs) { $('sMsg').textContent = text; S.msgUntil = S.time + secs; }
+function updateScoopHud() {
+  const left = Math.max(0, Math.ceil(POO_GAME_SECONDS - S.time));
+  $('sHudPts').textContent = S.points + ' points';
+  $('sHudTime').textContent = 'Time: ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  const stink = Math.min(1, S.poos.length / POO_GAME_STINK_LIMIT);
+  $('sStink').style.width = (stink * 100) + '%';
+  $('sStink').style.background = stink > 0.75 ? '#c0602a' : stink > 0.5 ? '#d9a441' : '#8bbf4a';
+}
+function dropPoo() {
+  const p = S.pony, s = 0.55 * fDepth(p.y);
+  const x = Math.max(F_LEFT, Math.min(F_RIGHT, p.x - p.dir * 100 * s)), y = Math.max(F_TOP, Math.min(F_BOTTOM, p.y + 2));
+  const gold = Math.random() < GOLDEN_POO_CHANCE * S.luck;
+  const g = document.createElementNS(SVGNS, 'g');
+  g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.8 * fDepth(y)).toFixed(2)})`);
+  g.innerHTML = gold ? GOLD_POO_ART : POO_ART;
+  $('sPoos').appendChild(g);
+  S.poos.push({ x, y, gold, born: S.time, el: g, fly: false });
+  beep(gold ? 700 : 160, 0.1, 'sine', 0.08, gold ? 1000 : 90);
+  updateScoopHud();
+}
+function fieldPoint(e) {
+  const m = $('field').getScreenCTM();
+  if (!m) return null;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  return { x: Math.max(F_LEFT, Math.min(F_RIGHT, p.x)), y: Math.max(F_TOP, Math.min(F_BOTTOM, p.y)) };
+}
+function floatText(text, x, y, color) {
+  const t = document.createElementNS(SVGNS, 'text');
+  t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', 'middle');
+  t.setAttribute('class', 'gfx'); t.setAttribute('fill', color);
+  t.textContent = text;
+  $('sFx').appendChild(t);
+  t.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-34px)', opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => t.remove();
+}
+
+function scoopFrame(now) {
+  if (!S || !S.running) return;
+  requestAnimationFrame(scoopFrame);
+  const dt = Math.min(0.05, (now - S.last) / 1000); S.last = now;
+  if (S.over) return;
+  S.time += dt;
+  const prog = Math.min(1, S.time / POO_GAME_SECONDS);
+  // the pony wanders about
+  const p = S.pony;
+  let ponyWalking = false;
+  if (p.wait > 0) p.wait -= dt;
+  else {
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), step = (45 + 45 * prog) * dt;
+    if (d <= step) {
+      p.x = p.tx; p.y = p.ty;
+      p.wait = Math.random() < 0.4 ? 0.3 + Math.random() * 0.8 : 0;
+      p.tx = F_LEFT + 70 + Math.random() * (F_RIGHT - F_LEFT - 140); p.ty = F_TOP + 4 + Math.random() * (F_BOTTOM - F_TOP - 8);
+    } else {
+      p.x += dx / d * step; p.y += dy / d * step * 0.7;
+      if (Math.abs(dx) > 2) p.dir = dx > 0 ? 1 : -1;
+      p.legT += dt * 9; ponyWalking = true;
+    }
+  }
+  // time for a poo?
+  S.pooIn -= dt;
+  if (S.pooIn <= 0) { dropPoo(); S.pooIn = (POO_GAME_START_GAP + (POO_GAME_END_GAP - POO_GAME_START_GAP) * prog) * (0.7 + Math.random() * 0.6); }
+  // the rider runs where you tap, or with the arrow keys
+  const r = S.r, k = S.keys;
+  let vx = 0, vy = 0;
+  if (k.size) {
+    vx = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0);
+    vy = (k.has('ArrowDown') ? 1 : 0) - (k.has('ArrowUp') ? 1 : 0);
+    S.target = null;
+  } else if (S.target) {
+    const dx = S.target.x - r.x, dy = S.target.y - r.y, d = Math.hypot(dx, dy);
+    if (d > S.speed * dt) { vx = dx / d; vy = dy / d; } else { r.x = S.target.x; r.y = S.target.y; S.target = null; }
+  }
+  const len = Math.hypot(vx, vy);
+  r.moving = len > 0;
+  if (len) {
+    r.x = Math.max(F_LEFT, Math.min(F_RIGHT, r.x + vx / len * S.speed * dt));
+    r.y = Math.max(F_TOP, Math.min(F_BOTTOM, r.y + vy / len * S.speed * dt));
+    if (Math.abs(vx) > 0.1) r.dir = vx > 0 ? 1 : -1;
+    r.legT += dt * 12;
+  }
+  // scoop up any poo close to the shovel
+  const sx = r.x + r.dir * 14;
+  S.poos = S.poos.filter(o => {
+    const dx = o.x - sx, dy = (o.y - r.y) * 1.6;
+    if (dx * dx + dy * dy > S.reach * S.reach) {
+      if (!o.fly && S.time - o.born > 5) { o.fly = true; o.el.insertAdjacentHTML('beforeend', '<g class="fly"><circle cx="16" cy="-24" r="2.5" fill="#2b2340"/><ellipse cx="15" cy="-27" rx="2.5" ry="1.5" fill="#fff" opacity=".8"/></g>'); }
+      return true;
+    }
+    o.el.remove();
+    S.scooped++; S.scoopT = 0.25;
+    if (o.gold) { S.golden++; S.points += GOLDEN_POO_POINTS; floatText('+' + GOLDEN_POO_POINTS + ' golden!', o.x, o.y - 30, '#d99a00'); beep(1046, 0.2, 'sine', 0.1); }
+    else { S.points++; floatText('+1', o.x, o.y - 26, '#6e4528'); beep(620 + Math.random() * 120, 0.08, 'sine', 0.07); }
+    return false;
+  });
+  // draw the pony
+  const ps = 0.55 * fDepth(p.y), swing = ponyWalking ? Math.sin(p.legT) * 18 : 0;
+  $('sPony').setAttribute('transform', `translate(${(p.x - 148 * ps).toFixed(1)} ${(p.y - 226 * ps).toFixed(1)}) scale(${ps.toFixed(3)}) translate(148 0) scale(${p.dir} 1) translate(-148 0)`);
+  S.legs.forEach((leg, i) => leg.setAttribute('transform', `rotate(${((i === 0 || i === 3) ? 1 : -1) * swing} ${leg.dataset.x} 160)`));
+  // draw the rider
+  const rs = 0.8 * fDepth(r.y), rswing = r.moving ? Math.sin(r.legT) * 24 : 0;
+  S.rLegs.forEach((leg, i) => leg.setAttribute('transform', `rotate(${(i ? 1 : -1) * rswing} ${leg.dataset.x} -40)`));
+  S.scoopT = Math.max(0, S.scoopT - dt);
+  if (S.arm) S.arm.setAttribute('transform', `rotate(${S.scoopT ? -70 * Math.sin(S.scoopT / 0.25 * Math.PI) : r.moving ? Math.sin(r.legT) * 15 : 0} 1 -68)`);
+  $('sRider').setAttribute('transform', `translate(${r.x.toFixed(1)} ${(r.y - (r.moving ? Math.abs(Math.sin(r.legT)) * 1.5 : 0)).toFixed(1)}) scale(${(r.dir * rs).toFixed(3)} ${rs.toFixed(3)})`);
+  // whoever is nearer the front is drawn in front
+  const riderFront = r.y > p.y;
+  if (S.front !== riderFront) { S.front = riderFront; if (riderFront) $('sActors').append($('sRider')); else $('sActors').prepend($('sRider')); }
+  if (S.msgUntil && S.time > S.msgUntil) { $('sMsg').textContent = ''; S.msgUntil = 0; }
+  updateScoopHud();
+  // the end: out of time, or far too stinky
+  const stinky = S.poos.length >= POO_GAME_STINK_LIMIT;
+  if (S.time >= POO_GAME_SECONDS || stinky) endScoop(stinky);
+}
+function endScoop(stinky) {
+  S.over = true;
+  $('sMsg').textContent = stinky ? 'Pee-yew! Too stinky!' : 'Time\'s up!';
+  if (!calm && Math.random() < POO_SPLAT_CHANCE) {   // sometimes... one last poo... SPLAT!
+    if (S.arm) S.arm.setAttribute('transform', 'rotate(-150 1 -68)');
+    throwPoo($('scoopWrap'), $('sRider').querySelector('.rprop'));
+  }
+  const game = S;
+  setTimeout(() => {
+    if (S !== game) return;
+    game.running = false; S = null;
+    finishGame('scoop', game.points, game.pays, [
+      'Poos scooped: ' + game.scooped + (game.golden ? ' (' + game.golden + ' golden!)' : ''),
+      stinky ? 'The Pee-yew meter filled up! Scoop faster next time.' : 'You lasted the whole ' + POO_GAME_SECONDS + ' seconds!'
+    ]);
+  }, 2400);
+}
+$('scoopWrap').addEventListener('pointerdown', e => {
+  if (!S || S.over) return;
+  e.preventDefault();
+  $('scoopWrap').setPointerCapture(e.pointerId);
+  S.target = fieldPoint(e);
+});
+$('scoopWrap').addEventListener('pointermove', e => { if (S && !S.over && e.buttons) S.target = fieldPoint(e); });
+
+// keyboard: Space or Up to jump, arrows to run in Poo Patrol
+document.addEventListener('keydown', e => {
+  if ($('rideBox').hidden) return;
+  if (J && J.running && (e.key === ' ' || e.key === 'ArrowUp')) { e.preventDefault(); if (!e.repeat) jumpPress(); }
+  if (S && S.running && e.key.startsWith('Arrow')) { e.preventDefault(); S.keys.add(e.key); }
+});
+document.addEventListener('keyup', e => { if (S) S.keys.delete(e.key); });
+
+// ---- the "How to play" guide (numbers come from the settings, so it's always right) ----
+function helpText() {
+  const mins = n => n >= 90 ? 'about ' + Math.round(n / 60) + ' hours' : 'about ' + Math.round(n) + ' minutes';
+  const friendList = FRIENDS.map(f => `<li>A ${f.kind} at <b>${f.hearts} hearts</b></li>`).join('');
+  return `
+  <h3>Getting started</h3>
+  <p>Pick a breed, a coat colour and a mane colour, then give your pony a name and press <b>Adopt</b>.
+  Tap your pony any time to give it a pat.</p>
+  <p>Next, create your <b>rider</b>: choose a name, skin tone, hair and riding clothes. Your rider sits on your pony in the
+  dressage arena, and pops into the paddock now and then to visit (tap them to say hi!). Change your rider any time with
+  <b>Edit rider</b> at the bottom.</p>
+
+  <h3>The four bars</h3>
+  <ul>
+    <li><b>Tummy</b>: goes up when you <b>Feed</b>. A full tummy lasts ${mins(100 / DROP_PER_MINUTE.food)}.</li>
+    <li><b>Happy</b>: goes up when you <b>Play</b>, pat your pony, or have a friend visiting.</li>
+    <li><b>Energy</b>: goes up while your pony <b>Sleeps</b>.</li>
+    <li><b>Clean</b>: goes up when you <b>Brush</b>. Mud spots show when your pony is dirty.</li>
+  </ul>
+  <p>All the bars slowly go down. If one gets very low, your pony looks sad and cries a little tear.
+  Don't worry: your pony can never die, and looking after it always cheers it up again.</p>
+
+  <h3>The care buttons</h3>
+  <ul>
+    <li><b>Feed</b>: a crunchy apple. Your pony won't eat if it's already full.</li>
+    <li><b>Play</b>: lots of fun, but it uses energy, makes your pony muddy and a bit hungry. Too tired? Have a nap first.</li>
+    <li><b>Brush</b>: makes your pony clean and shiny.</li>
+    <li><b>Sleep</b>: night falls and energy fills back up. Your pony wakes up by itself when it's rested.
+    The other bars go down slower while it sleeps. A nicer stable helps your pony rest faster!</li>
+    <li><b>Mint treat</b>: a special peppermint that gives a big energy boost (+${MINT_ENERGY}).
+    Your pony can only have one every ${MINT_COOLDOWN_HOURS === 1 ? 'hour' : MINT_COOLDOWN_HOURS + ' hours'}, so save it for when energy is low!</li>
+    <li><b>Muck out</b>: scoops up all the poos.</li>
+  </ul>
+  <p>When you press a care button, your <b>rider</b> walks over and does the job: bringing the apple, brushing,
+  playing ball, giving the mint, or scooping each poo with a shovel. Watch out: every now and then the last poo goes flying... duck!</p>
+
+  <h3>Hooves and the farrier</h3>
+  <p>A pony's hooves keep growing (like your fingernails!) and horseshoes slowly wear out. The <b>Hooves</b> bar goes down
+  very slowly, and a bit faster when you play or ride. When it gets low, one shoe goes missing, and below ${RIDE_NEEDS_HOOVES}
+  your pony can't ride until the farrier has been.</p>
+  <p>Press <b>Farrier</b> to choose new shoes. The farrier comes to the paddock, trims the hooves and fits them:</p>
+  <ul>${SHOES.map(s => `<li><b>${s.name}</b> (${s.price} coins): ${s.desc}</li>`).join('')}</ul>
+
+  <h3>Poos!</h3>
+  <p>Your pony does a poo about every ${POO_EVERY_MINUTES} minutes while it's awake (a bit sooner after eating).
+  Every poo left lying around makes Clean and Happy go down faster.</p>
+  <ul>
+    <li>After 10 minutes a poo gets stinky.</li>
+    <li>After ${POO_GETS_WORSE} minutes a fly arrives, and it's twice as bad. Left even longer, it gets worse still.</li>
+  </ul>
+  <p>Press <b>Muck out</b> to clear them all, or tap a poo to scoop just that one.</p>
+
+  <h3>Friendship hearts and friends</h3>
+  <p>Every time you Feed, Play, Brush or Muck out, you earn ${HEARTS_PER_CARE === 1 ? 'a friendship heart' : HEARTS_PER_CARE + ' friendship hearts'}. Hearts unlock friends:</p>
+  <ul>${friendList}</ul>
+  <p>When a friend unlocks, you get to name it. A friend in the paddock keeps your pony company,
+  so Happy goes down ${Math.round((1 - FRIEND_HAPPY_SLOWDOWN) * 100)}% slower. Tap a friend to hear what it says.
+  <b>Double-click</b> (or double-tap) the cat or dog to pick it up and carry it around the paddock, then double-click again to let go!
+  Only one friend visits at a time, and you can swap whenever you like.</p>
+
+  <h3>Coins and the shop</h3>
+  <p>You also earn <b>${COINS_PER_CARE} coins</b> for each Feed, Play, Brush or Muck out. A new pony starts with ${STARTING_COINS} coins.
+  Spend them on saddles, hats and bows, stables and decorations.</p>
+  <ul>
+    <li>Press <b>Try</b> to see how something looks for ${PREVIEW_SECONDS} seconds before you buy it.</li>
+    <li><b>Stables</b> help your pony rest: ${SHOP.filter(i => i.type === 'stable').map(i => i.name.toLowerCase() + ' (' + restText(i.sleep).toLowerCase() + ')').join(', ')}.
+    With no stable at all, resting is slower.</li>
+    <li>Your pony wears one saddle and one hat at a time, and you can have one stable. You can put out lots of decorations at once.</li>
+    <li>Things you've bought are yours forever, so you can swap them whenever you want.</li>
+  </ul>
+
+  <h3>Fancy rating</h3>
+  <p>Under the bars is your pony's <b>fancy rating</b>, from 0 to 5 stars: ${FANCY_WORDS.join(', ')}.</p>
+  <ul>
+    <li>Everything from the shop adds fancy points. The posher it is, the more points it gives (look for the gold star on each item).</li>
+    <li>A clean pony looks fancier, so brushing helps too!</li>
+    <li>Poos in the paddock and a muddy pony bring the rating down.</li>
+    <li>Press <b>Try</b> in the shop to see what your rating would be before you buy.</li>
+    <li>Ponies with 4 stars or more give off little sparkles!</li>
+  </ul>
+
+  <h3>Games</h3>
+  <p>Press <b>Games</b> to pick one of three games: <b>Dressage</b>, <b>Show jumping</b> or <b>Poo Patrol</b>.
+  Your first ${RIDES_THAT_EARN_PER_DAY} goes of each game every day earn coins and a heart. Every game has its own scoreboard, and they all win rosettes.</p>
+  <p>Dressage and show jumping are <b>rides</b>: you need a saddle, and each ride uses ${RIDE_ENERGY} energy
+  (it makes your pony happy, but a little muddy too). Poo Patrol doesn't need a saddle or energy.</p>
+
+  <h3>Ability points</h3>
+  <p>Things from the shop give you ability points that help in the games. Look for the coloured labels on the shop cards.</p>
+  <ul>
+    <li><b>Jump</b> (from saddles and horseshoes): your pony stays in the air longer and jumps higher in show jumping. The Royal gold saddle gives the most!</li>
+    <li><b>Luck</b> (from hats, bows and golden horseshoes): apples, golden horseshoes and golden poos turn up more often.</li>
+    <li><b>Scoop</b> (from shovels in the <b>Tools</b> part of the shop): your rider runs faster and reaches further in Poo Patrol.</li>
+  </ul>
+
+  <h3>Show jumping</h3>
+  <ul>
+    <li>Your pony gallops by itself. Press <b>Jump!</b>, tap the arena or press Space just before each fence.</li>
+    <li>Every fence you clear is worth ${JUMP_POINTS_PER_FENCE} points, with a ${JUMP_STREAK_BONUS}-point bonus for every 5 clear in a row.
+    Apples are worth 5 and golden horseshoes 25.</li>
+    <li>Knock down ${JUMP_FAULTS_ALLOWED} poles and the round is over. It gets faster the longer you go, and watch out for doubles (two fences close together)!</li>
+    <li>Rosettes: ${ROSETTES.map((r, i) => r.name + ' for ' + JUMP_ROSETTE_POINTS[i]).join(', ')} points.</li>
+  </ul>
+
+  <h3>Poo Patrol</h3>
+  <ul>
+    <li>Your pony wanders around doing poos (lots of them!). Tap or drag where you want your rider to run, or use the arrow keys.</li>
+    <li>Get close to a poo to scoop it: 1 point each, and ${GOLDEN_POO_POINTS} for a golden poo.</li>
+    <li>You have ${POO_GAME_SECONDS} seconds. If ${POO_GAME_STINK_LIMIT} poos pile up at once, the Pee-yew meter fills up and the game ends!</li>
+    <li>Rosettes: ${ROSETTES.map((r, i) => r.name + ' for ' + POO_ROSETTE_POINTS[i]).join(', ')} points.</li>
+  </ul>
+
+  <h3>Dressage</h3>
+  <ul>
+    <li>Choose a test: ${TESTS.map(t => t.name).join(', ')}. Each one is faster than the last.</li>
+    <li>Arrows float up the screen. When one reaches the outline at the top, press the same arrow key, or tap the big button.</li>
+    <li>The judges give marks for every move: Excellent (10), Very good (8), Satisfactory (6) or Missed (0).
+    Your score is a percentage, just like real dressage.</li>
+    <li>Win rosettes: ${ROSETTES.map(r => r.name + ' for ' + r.min + '%').join(', ')}.</li>
+    <li>Your first ${RIDES_THAT_EARN_PER_DAY} rides each day earn coins and a heart. After that it's practice, but scores still go on the scoreboard.</li>
+  </ul>
+
+  <h3>When the game is closed</h3>
+  <p>Time keeps passing, but slower (${Math.round(AWAY_SPEED * 100)}% speed). The bars go down and poos can pile up
+  (up to ${MAX_POOS}), so check on your pony every day!</p>
+  <p>Your pony is saved in <b>this</b> web browser on <b>this</b> device. On a different computer or tablet you'd start a new pony.</p>
+
+  <h3>Top tips</h3>
+  <div class="tip">
+  <ul>
+    <li>Feed, brush and muck out before you close the game, so your pony is comfy while you're away.</li>
+    <li>If your pony is too tired to play, put it to sleep for a bit first, or give it a mint treat if one is ready.</li>
+    <li>Look at the speech bubble: your pony tells you what it needs most.</li>
+    <li>Your first friend unlocks after just ${FRIENDS[0].hearts} hearts. Keep caring to unlock them all!</li>
+    <li>Saving up for something big? Use <b>Try</b> to check it's worth it before you spend.</li>
+  </ul>
+  </div>`;
+}
+$('helpBtn').addEventListener('click', () => { $('helpBody').innerHTML = helpText(); $('helpDlg').showModal(); $('helpDlg').scrollTop = 0; });
+$('helpClose').addEventListener('click', () => $('helpDlg').close());
+
+// ---- moving around: walking, grazing and friends wandering ----
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pm = { x: 0, dir: 1, mode: 'idle', until: 0, target: 0, graze: 0, t: 0, swing: 0 };  // pony
+const fm = { x: 300, dir: 1, mode: 'idle', until: 0, target: 300, t: 0 };                // friend
+const legs = [...document.querySelectorAll('#legs .leg')];
+const necks = [...document.querySelectorAll('.nk')];
+const between = (a, b) => a + Math.random() * (b - a);
+
+function choosePony(now) {
+  const r = Math.random();
+  if (pony && pony.asleep) { pm.mode = 'idle'; pm.until = now + 1000; }
+  else if (r < 0.4) {
+    pm.target = between(-70, 70);
+    if (Math.abs(pm.target - pm.x) < 25) pm.target = pm.x > 0 ? -50 : 50;
+    pm.mode = 'walk';
+  }
+  else if (r < 0.4 + PONY_GRAZE_CHANCE) { pm.mode = 'graze'; pm.until = now + between(4000, 8000); }
+  else { pm.mode = 'idle'; pm.until = now + between(2000, 4500); }
+}
+function stepPony(now, dt) {
+  if (pm.mode !== 'walk' && now > pm.until) choosePony(now);
+  if (pony && pony.asleep && pm.mode !== 'idle') pm.mode = 'idle';
+  if (pm.mode === 'walk') {
+    const gap = pm.target - pm.x, step = PONY_WALK_SPEED * dt;
+    pm.dir = gap > 0 ? 1 : -1;
+    if (Math.abs(gap) <= step) { pm.x = pm.target; pm.mode = 'idle'; pm.until = now + between(800, 2000); }
+    else pm.x += pm.dir * step;
+    pm.t += dt * 9;
+    pm.swing = Math.sin(pm.t) * 16;
+  } else pm.swing *= 0.85;
+  pm.graze += ((pm.mode === 'graze' ? 1 : 0) - pm.graze) * Math.min(1, dt * 3);
+  const nibble = pm.mode === 'graze' ? Math.sin(now / 160) * 2.5 * pm.graze : 0;
+  const bend = `translate(0 ${pm.graze * 14}) rotate(${pm.graze * 72 + nibble} 196 140)`;
+  for (const n of necks) n.setAttribute('transform', bend);
+  legs.forEach((leg, i) => {
+    const side = (i === 0 || i === 3) ? 1 : -1;   // legs move in diagonal pairs, like a real pony
+    leg.setAttribute('transform', `rotate(${side * pm.swing} ${leg.dataset.x} 160)`);
+  });
+  const bob = pm.mode === 'walk' ? -Math.abs(Math.sin(pm.t)) * 2 : 0;
+  $('ponyMove').setAttribute('transform', `translate(${152 + pm.x} ${88 + bob}) translate(148 0) scale(${pm.dir} 1) translate(-148 0)`);
+  $('tuft').setAttribute('opacity', pm.graze.toFixed(2));
+}
+// ---- pick up the cat or dog: double-click (or double-tap) to pick up, double-click again to let go ----
+let lastTap = { t: 0, x: 0, y: 0 };
+const handsBusy = () => fm.carry || performance.now() < (fm.noClickUntil || 0);   // ignore taps that were part of a double-click
+const pickLine = (kind, which) => { const l = CARRY_WORDS[kind][which]; return nameOf(kind) + ': "' + l[Math.floor(Math.random() * l.length)] + '"'; };
+function scenePoint(e) {
+  const m = scene.querySelector('svg').getScreenCTM();
+  return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : { x: fm.x, y: 280 };
+}
+scene.addEventListener('pointerdown', e => {
+  const now = performance.now();
+  const dbl = now - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
+  lastTap = { t: dbl ? 0 : now, x: e.clientX, y: e.clientY };
+  if (fm.carry) { if (dbl) dropFriend(); else moveCarry(e); return; }
+  if (dbl && pony && CARRY_FRIENDS.includes(pony.friend) && e.target.closest('#friendSpot')) pickUpFriend(e);
+});
+scene.addEventListener('pointermove', e => { if (fm.carry) moveCarry(e); });
+function pickUpFriend(e) {
+  fm.carry = true; fm.fall = null; fm.mode = 'idle'; fm.vx = 0;
+  fm.noClickUntil = performance.now() + 450;
+  scene.style.touchAction = 'none';   // so dragging with a finger doesn't scroll the page
+  scene.classList.add('carrying');
+  say(pickLine(pony.friend, 'up'), 2500);
+  moveCarry(e);
+}
+function moveCarry(e) {
+  const p = scenePoint(e);
+  const nx = Math.max(30, Math.min(570, p.x)), ny = Math.max(110, Math.min(326, p.y + 40));   // you hold them by the back
+  if (Math.abs(nx - fm.x) > 0.5) fm.dir = nx > fm.x ? 1 : -1;
+  fm.vx = nx - fm.x; fm.x = nx; fm.cy = ny;
+  drawCarry();
+}
+function drawCarry() {
+  const swing = Math.max(-20, Math.min(20, fm.vx * 1.5));   // they swing a little as you move them
+  $('friendSpot').setAttribute('transform', `translate(${fm.x.toFixed(1)} ${fm.cy.toFixed(1)}) scale(${fm.dir} 1) rotate(${(swing * fm.dir).toFixed(1)})`);
+}
+function dropFriend() {
+  fm.carry = false;
+  fm.noClickUntil = performance.now() + 450;
+  scene.style.touchAction = '';
+  scene.classList.remove('carrying');
+  if (calm || fm.cy >= 322) landFriend(); else { fm.fall = fm.cy; fm.vy = 0; }   // whoops, down they go!
+}
+function landFriend() {
+  fm.fall = null; fm.mode = 'idle'; fm.until = performance.now() + 2500;
+  $('friendSpot').setAttribute('transform', `translate(${fm.x.toFixed(1)} 326) scale(${fm.dir} 1)`);
+  const b = $('fbob'); b.classList.remove('hop'); void scene.offsetWidth; b.classList.add('hop');
+  if (pony && pony.friend) say(pickLine(pony.friend, 'down'), 2500);
+}
+
+function stepFriend(now, dt) {
+  const kind = pony && pony.friend;
+  if (!kind) return;
+  if (fm.carry) { fm.vx *= 0.85; drawCarry(); return; }   // being carried: dangle
+  if (fm.fall != null) {                                   // just let go: fall to the grass
+    fm.vy += 1500 * dt; fm.fall += fm.vy * dt;
+    if (fm.fall >= 326) landFriend();
+    else $('friendSpot').setAttribute('transform', `translate(${fm.x.toFixed(1)} ${fm.fall.toFixed(1)}) scale(${fm.dir} 1)`);
+    return;
+  }
+  if (fm.mode !== 'walk' && now > fm.until) {
+    if (!pony.asleep && Math.random() < 0.55) {
+      fm.target = between(150, 460);
+      if (Math.abs(fm.target - fm.x) < 40) fm.target = fm.x > 300 ? 170 : 430;
+      fm.mode = 'walk';
+    } else { fm.mode = 'idle'; fm.until = now + between(2000, 5000); }
+  }
+  let hopY = 0, tilt = 0;
+  if (fm.mode === 'walk') {
+    const gap = fm.target - fm.x, step = (FRIEND_SPEED[kind] || 40) * dt;
+    fm.dir = gap > 0 ? 1 : -1;
+    if (Math.abs(gap) <= step) { fm.x = fm.target; fm.mode = 'idle'; fm.until = now + between(1500, 4000); }
+    else fm.x += fm.dir * step;
+    fm.t += dt * 12;
+    hopY = -Math.abs(Math.sin(fm.t)) * 4; tilt = Math.sin(fm.t) * 3;
+  }
+  $('friendSpot').setAttribute('transform', `translate(${fm.x} ${326 + hopY}) scale(${fm.dir} 1) rotate(${tilt})`);
+}
+// the rider pops in to visit now and then, stays for a bit, then wanders off again
+const rm = { state: 'away', x: -40, dir: 1, target: 0, until: performance.now() + 8000, t: 0 };
+// ---- the rider doing the jobs: feeding, brushing, playing and mucking out ----
+const riderJobs = [];   // jobs waiting to be done, in order
+let job = null;         // the job being done right now
+const PROPS = {        // what the rider holds in their hand for each job
+  feed: '<circle cx="2" cy="-2" r="4.5" fill="#ff5d5d"/><path d="M2 -6 l1 -3" stroke="#7a4a2a" stroke-width="1.2"/><ellipse cx="4.5" cy="-8.5" rx="2.2" ry="1.1" fill="#5cc45c"/>',
+  mint: '<circle cx="2" cy="-1" r="4" fill="#fff" stroke="#3ccf8e" stroke-width="1.8"/>',
+  brush: '<rect x="-2" y="-3" width="12" height="5" rx="2" fill="#4cc9f0"/><path d="M0 2v3M3 2v3M6 2v3M9 2v3" stroke="#8a6a4a" stroke-width="1"/>',
+  scoop: '<path d="M0 -12 L0 10" stroke="#8a5a3a" stroke-width="2.2"/><path d="M-4.5 10 h9 l-1.5 7 h-6z" fill="#9aa4b0"/>',
+  play: '<circle cx="3" cy="-3" r="5" fill="#ffd23f" stroke="#ff5fa8" stroke-width="1.2"/>'
+};
+// put the rider in front of the pony (for jobs) or behind it (just visiting)
+function riderLayer(front) {
+  const spot = $('riderSpot');
+  if (front) $('ponyMove').after(spot); else $('poos').before(spot);
+  rm.front = front;
+}
+// ask the rider to do a job. kind: feed, mint, brush, play or scoop
+function riderDo(kind, extra = {}) {
+  const j = { kind, ...extra };
+  if (calm) { if (j.arrive) j.arrive(); if (j.done) j.done(); return; }   // no animations: just do it
+  riderJobs.push(j);
+}
+function startJob(now) {
+  job = riderJobs.shift();
+  const ponyX = 300 + pm.x, facing = pm.dir;
+  const spot = { feed: ponyX + facing * 128, mint: ponyX + facing * 128, brush: ponyX - facing * 8, play: ponyX + facing * 175 }[job.kind];
+  job.x = Math.max(110, Math.min(490, job.kind === 'scoop' ? job.poo.x - 14 : spot));
+  job.look = job.kind === 'scoop' ? job.x + 50 : job.kind === 'brush' ? job.x + facing * 50 : ponyX;
+  job.phase = 'walk';
+  pm.mode = 'idle'; pm.until = now + 1e9;   // the pony waits while the rider works
+  if (rm.state === 'away' || !rm.front) {   // hurry in from the nearest side
+    if (rm.state === 'away') rm.x = job.x < 300 ? -30 : 630;
+    riderLayer(true);
+    $('riderSpot').style.display = '';
+  }
+  rm.state = 'job';
+  const prop = document.querySelector('#riderBody .rprop');
+  if (prop) prop.innerHTML = (job.kind === 'scoop' ? shovelSvg() : PROPS[job.kind]) || '';
+}
+// the rider's shovel: bigger and shinier if you bought one in the Tools shop
+function shovelSvg() {
+  const t = itemOf(pony && pony.tool), w = 9 + (t ? t.scoop : 0) * 0.8;
+  return `<path d="M0 -12 L0 10" stroke="#8a5a3a" stroke-width="2.2"/><path d="M${-w / 2} 10 h${w} l-1.5 ${6 + w / 5} h${3 - w}z" fill="${t ? t.color : '#9aa4b0'}"/>`;
+}
+function stepJob(now, dt) {
+  const spot = $('riderSpot');
+  let walking = false, arm = 0, jump = 0;
+  if (job.phase === 'walk') {
+    const gap = job.x - rm.x, step = 120 * dt;
+    rm.dir = gap > 0 ? 1 : -1; walking = true;
+    if (Math.abs(gap) <= step) {
+      rm.x = job.x; job.phase = 'do';
+      job.until = now + ({ feed: 1900, mint: 1900, brush: 2300, play: 1900, scoop: 900 }[job.kind] || 1500) + (job.throw ? 600 : 0);
+      rm.dir = job.look > rm.x ? 1 : -1;
+      if (job.kind === 'feed' || job.kind === 'mint') { pm.mode = 'graze'; pm.until = now + 1e9; }   // munch from the hand
+      if (job.kind === 'play') hop();   // the pony bounces about too
+      if (job.arrive) job.arrive();
+    } else rm.x += rm.dir * step;
+  } else {
+    const w = now / 130;
+    arm = { feed: -70, mint: -70, brush: -45 + Math.sin(w) * 28, scoop: -25 + Math.sin(w * 1.3) * 30, play: -140 + Math.sin(w) * 20 }[job.kind] || 0;
+    if (job.kind === 'play') jump = Math.abs(Math.sin(w * 0.8)) * 10;
+    if (job.throw && job.until - now < 600) {   // wind up... and fling!
+      const t = 1 - (job.until - now) / 600;
+      arm = t < 0.6 ? -25 + (t / 0.6) * 85 : 60 - ((t - 0.6) / 0.4) * 220;
+      jump = t > 0.6 ? 4 : 0;
+    }
+    if (now > job.until) {
+      if (job.done) job.done();
+      const prop = document.querySelector('#riderBody .rprop');
+      if (prop) prop.innerHTML = '';
+      job = null;
+      if (!riderJobs.length) {            // all done: let the pony carry on, hang around a bit, then wander off
+        pm.mode = 'idle'; pm.until = now + 800;
+        rm.state = 'stay'; rm.until = now + 4000;
+      }
+      return;
+    }
+  }
+  rm.t += walking ? dt * 11 : 0;
+  const swing = walking ? Math.sin(rm.t) * 24 : 0;
+  riderLegs.forEach((leg, i) => leg.setAttribute('transform', `rotate(${(i ? 1 : -1) * swing} ${leg.dataset.x} -40)`));
+  const a = document.querySelector('#riderBody .rarm');
+  if (a) a.setAttribute('transform', `rotate(${arm || (walking ? Math.sin(rm.t) * 15 : 0)} 1 -68)`);
+  const bob = walking ? -Math.abs(Math.sin(rm.t)) * 1.5 : -jump;
+  spot.setAttribute('transform', `translate(${rm.x} ${332 + bob}) scale(${rm.dir * 0.95} 0.95)`);
+}
+
+function stepRider(now, dt) {
+  const spot = $('riderSpot');
+  if (pony && !job && riderJobs.length) startJob(now);
+  if (pony && job) return stepJob(now, dt);
+  if (!pony || ((!rider || pony.asleep) && !rm.front)) {
+    if (rm.state !== 'away') { rm.state = 'away'; spot.style.display = 'none'; rm.until = now + 20000; }
+    return;
+  }
+  if (rm.state === 'away') {
+    if (now < rm.until) return;
+    rm.dir = Math.random() < 0.5 ? 1 : -1;
+    rm.x = rm.dir > 0 ? -30 : 630;
+    rm.target = between(150, 450);
+    rm.state = 'in';
+    riderLayer(false);
+    spot.style.display = '';
+    if (Date.now() > sayUntil) say(riderOr().name + ' came to see ' + pony.name + '!', 3000);
+  }
+  if (rm.state === 'job') { rm.state = 'stay'; rm.until = now + 3000; }
+  const a = document.querySelector('#riderBody .rarm');
+  if (a) a.removeAttribute('transform');
+  let walking = false;
+  if (rm.state === 'in' || rm.state === 'out') {
+    const gap = rm.target - rm.x, step = 45 * dt;
+    rm.dir = gap > 0 ? 1 : -1;
+    walking = true;
+    if (Math.abs(gap) <= step) {
+      rm.x = rm.target;
+      if (rm.state === 'in') {
+        rm.state = 'stay'; rm.until = now + between(5000, 9000);
+        rm.dir = (300 + pm.x) > rm.x ? 1 : -1;   // turn to look at the pony
+      } else {
+        rm.state = 'away'; spot.style.display = 'none'; rm.until = now + between(45000, 90000);
+        riderLayer(false);
+        return;
+      }
+    } else rm.x += rm.dir * step;
+  } else if (rm.state === 'stay' && now > rm.until) {
+    rm.state = 'out'; rm.target = rm.x < 300 ? -40 : 640;
+  }
+  rm.t += walking ? dt * 9 : 0;
+  const swing = walking ? Math.sin(rm.t) * 22 : 0;
+  riderLegs.forEach((leg, i) => leg.setAttribute('transform', `rotate(${(i ? 1 : -1) * swing} ${leg.dataset.x} -40)`));
+  const bob = walking ? -Math.abs(Math.sin(rm.t)) * 1.5 : 0;
+  spot.setAttribute('transform', `translate(${rm.x} ${(rm.front ? 332 : 292) + bob}) scale(${rm.dir * 0.95} 0.95)`);
+}
+let lastFrame = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastFrame) / 1000);
+  lastFrame = now;
+  stepPony(now, dt); stepFriend(now, dt); stepRider(now, dt); stepFarrier(now, dt);
+  requestAnimationFrame(frame);
+}
+if (!calm) requestAnimationFrame(frame);
+
+// ---- start the game ----
+pony = load();
+if (pony && pony.poos) pony.poos.forEach(p => delete p.scooping);   // poos left half-mucked-out last time
+if (pony && pony.name) {
+  const awayMinutes = (Date.now() - (pony.last || Date.now())) / 60000;
+  passTime(awayMinutes * AWAY_SPEED);
+  showCare(); say('Welcome back! ' + pony.name + ' missed you!'); draw();
+  if (!rider) setTimeout(openRider, 1500);   // ponies from before riders existed: make a rider now
+} else showAdopt();
+
+// every second: a little time passes, then redraw and save
+let lastTick = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  if (pony) { passTime((now - lastTick) / 60000); draw(); save(); }
+  lastTick = now;
+}, 1000);
+}
+</script>
+</body>
+</html>
