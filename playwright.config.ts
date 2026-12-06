@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // watch a run in slow motion: $env:SLOWMO=800; npx playwright test --headed
+    launchOptions: { slowMo: Number(process.env.SLOWMO ?? 0) },
   },
   webServer: {
     command: 'node tests/support/server.mjs',
