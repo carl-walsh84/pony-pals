@@ -14,6 +14,9 @@ export default defineConfig({
     baseURL: BASE_URL ?? `http://127.0.0.1:${PORT}/`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // the game counts days on the phone's own calendar: fix the timezone so midnight is the same everywhere
+    timezoneId: 'Europe/London',
+    locale: 'en-GB',
     // watch a run in slow motion: $env:SLOWMO=800; npx playwright test --headed
     launchOptions: { slowMo: Number(process.env.SLOWMO ?? 0) },
   },

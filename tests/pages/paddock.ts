@@ -50,6 +50,11 @@ export class Paddock {
     }
   }
 
+  /** A bar's value as a number (for "at least" / "at most" checks). */
+  async statValue(key: Stat): Promise<number> {
+    return Number(await this.stat(key).textContent());
+  }
+
   async coinCount(): Promise<number> {
     return Number((await this.coins.textContent())?.match(/\d+/)?.[0]);
   }

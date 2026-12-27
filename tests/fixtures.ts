@@ -6,6 +6,10 @@ import { Games } from './pages/games';
 export const START = new Date('2026-12-06T10:00:00Z');
 
 export const SAVE_KEY = 'pony-paddock-v1';
+
+/** Days, as the game counts them (the browser runs on London time; see playwright.config.ts). */
+export const DAY = 24 * 60 * 60 * 1000;
+export const TODAY = Date.UTC(2026, 11, 6) / DAY;   // START's day number
 export const RIDER_KEY = 'pony-pals-rider';
 
 export const RIDER = { name: 'Lily', skin: '#f1c9a0', hair: '#d9a441', style: 'Ponytail', hat: '#ff5fa8', top: '#8f5bff' };
@@ -18,6 +22,8 @@ export function makePony(overrides: Record<string, unknown> = {}) {
     food: 50, fun: 50, energy: 80, clean: 50, hooves: 90, asleep: false,
     coins: 100, hearts: 3, owned: ['stable-rusty'], stable: 'stable-rusty', shoes: 'standard',
     decor: [], poos: [], pooClock: 0,
+    // today already counts towards the streak, so care actions earn just their usual coins
+    streak: { days: 1, last: TODAY, best: 1, bales: 0 },
     ...overrides,
   };
 }
@@ -79,9 +85,13 @@ export class Game {
 
   /** Stop the clock: nothing moves until wait()/skipAhead(). Use it when something on screen never stops wandering about. */
   async freeze() {
-    // pauseAt can't go backwards, and the clock keeps ticking while we talk to the browser: aim a little ahead
-    const now = await this.page.evaluate(() => Date.now());
-    await this.page.clock.pauseAt(now + 1_000);
+    // pauseAt can't go backwards, and the clock keeps ticking while we talk to the browser:
+    // aim a little ahead, and further ahead each time if a busy machine still beats us to it
+    for (let margin = 1_000; ; margin *= 2) {
+      const now = await this.page.evaluate(() => Date.now());
+      try { return await this.page.clock.pauseAt(now + margin); }
+      catch (e) { if (!/past/.test(String(e)) || margin >= 32_000) throw e; }
+    }
   }
 
   /** Let game time pass in small steps until something happens (for short-lived things like a speech bubble). */
@@ -121,8 +131,8 @@ export const test = base.extend<{ game: Game; otherPhone: Game }>({
     await use(await gameOn(page));
   },
   /** A second, completely separate browser (nothing saved in it), like picking up a different phone. */
-  otherPhone: async ({ browser, baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor }, use) => {
-    const context = await browser.newContext({ baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor });
+  otherPhone: async ({ browser, baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor, timezoneId, locale }, use) => {
+    const context = await browser.newContext({ baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor, timezoneId, locale });
     await use(await gameOn(await context.newPage()));
     await context.close();
   },

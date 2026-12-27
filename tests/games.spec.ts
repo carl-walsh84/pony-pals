@@ -1,6 +1,9 @@
 import { test, expect, makePony } from './fixtures';
 import { Games } from './pages/games';
 
+// these run up to a minute of game time, frame by frame: give them longer on a busy machine
+test.slow();
+
 const ready = (extra: Record<string, unknown> = {}) =>
   makePony({ energy: 90, owned: ['stable-rusty', 'saddle-plain'], saddle: 'saddle-plain', ...extra });
 
