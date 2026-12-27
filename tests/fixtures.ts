@@ -63,7 +63,7 @@ export class Game {
    * (wait / skipAhead / waitUntil), so a slow or busy machine can't change what happens.
    */
   async open() {
-    await this.page.goto('/index.html');
+    await this.page.goto('index.html')   // relative, so it works under /pony-pals/ on the live site too;
     await this.freeze();
   }
 
