@@ -1,4 +1,4 @@
-import { test, expect, makePony, TODAY, START, DAY } from './fixtures';
+import { test, expect, makePony, TODAY, START, DAY, RIDER, RIDER_KEY } from './fixtures';
 
 const streak = (days: number, lastDay: number, bales = 0) => ({ days, last: lastDay, best: days, bales });
 // coins for a streak day: 10 on day 1, then 2 more each day, up to 30
@@ -48,7 +48,7 @@ test.describe('Streaks', () => {
   });
 
   test('a hay bale saves the streak when you miss a day', async ({ game, page }) => {
-    await game.seed({ pony: makePony({ streak: streak(6, TODAY - 2, 1), owned: ['stable-rusty', 'saddle-mint'] }) });   // already won the 3-day prize
+    await game.seed({ pony: makePony({ streak: streak(6, TODAY - 2, 1), owned: ['stable-rusty', 'saddle-mint'] }), rider: { ...RIDER, outfits: ['outfit-stars'] } });   // already won the 3- and 5-day prizes
     await game.open();
     await expect(page.locator('#streakCount'), 'the hay bale keeps it alive').toHaveText('★ 6 days in a row');
 
@@ -57,14 +57,14 @@ test.describe('Streaks', () => {
     // day 7: the hay bale is used up, but day 7 earns a new one (and the 7-day prize)
     const saved = await game.savedPony();
     expect(saved.streak).toEqual(streak(7, TODAY, 1));
-    expect(saved.owned).toContain('saddle-sunset');
+    expect(saved.owned).toContain('bunny');
     const news = [];
     for (let i = 0; i < 4; i++) { await game.wait(i ? 3_600 : 2_100); news.push(await game.paddock.bubble.textContent()); }
     expect(news).toEqual([
       `7 days in a row! +${streakCoins(7)} coins`,
       'Phew! A hay bale saved your streak.',
       'You earned a hay bale! It saves your streak if you miss a day.',
-      'You won the Sunset saddle! Find it in the shop.',
+      'You won a new friend: Clover the bunny! Find them under Friends.',
     ]);
   });
 
@@ -86,12 +86,78 @@ test.describe('Streaks', () => {
   });
 
   test('daily coins stop going up at 30', async ({ game }) => {
-    await game.seed({ pony: makePony({ coins: 0, streak: streak(40, TODAY - 1), owned: ['stable-rusty', 'saddle-mint', 'saddle-sunset', 'saddle-unicorn', 'saddle-champ'] }) });
+    await game.seed({ pony: makePony({ coins: 0, streak: streak(40, TODAY - 1) }) });
     await game.open();
 
     await game.paddock.care('feed').click();
 
     expect(await game.paddock.coinCount()).toBe(5 + 30);
+  });
+});
+
+test.describe('Streak prizes', () => {
+  test('the shop says which streak wins each prize saddle', async ({ game }) => {
+    await game.seed();
+    await game.open();
+    await game.paddock.openShopTab('Saddles');
+
+    for (const [name, days] of [['Mint candy saddle', 3], ['Sunset saddle', 10], ['Unicorn dream saddle', 21], ["Champion's saddle", 30]] as const) {
+      await expect(game.paddock.shopItem(name)).toContainText(`Win it with a ${days}-day streak`);
+    }
+  });
+
+  test('a 5-day streak wins a sparkly jacket for the rider @mobile', async ({ game, page }) => {
+    await game.seed({ pony: makePony({ streak: streak(4, TODAY - 1), owned: ['stable-rusty', 'saddle-mint'] }) });
+    await game.open();
+
+    await game.paddock.care('feed').click();
+
+    expect(await game.stored(RIDER_KEY)).toMatchObject({ name: 'Lily', outfits: ['outfit-stars'] });
+    await page.getByRole('button', { name: 'Edit rider' }).click();
+    const outfits = page.locator('#rOutfit');
+    await expect(outfits.getByRole('button', { name: 'Rainbow jumper · 14-day streak' })).toBeDisabled();
+    await outfits.getByRole('button', { name: 'Sparkly star jacket' }).click();
+    await expect(page.locator('#riderPrev path[fill="#ffd23f"]'), 'four gold stars on the jacket').toHaveCount(4);
+    await page.getByRole('button', { name: 'Save my rider' }).click();
+
+    expect(await game.stored(RIDER_KEY)).toMatchObject({ outfit: 'outfit-stars' });
+  });
+
+  test('picking a jacket colour takes the special outfit off', async ({ game, page }) => {
+    await game.seed({ rider: { ...RIDER, outfits: ['outfit-stars'], outfit: 'outfit-stars' } });
+    await game.open();
+    await page.getByRole('button', { name: 'Edit rider' }).click();
+    await expect(page.locator('#rOutfit').getByRole('button', { name: 'Sparkly star jacket' })).toHaveAttribute('aria-pressed', 'true');
+
+    await page.locator('#rTop button').first().click();
+
+    await expect(page.locator('#rOutfit').getByRole('button', { name: 'None' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#riderPrev path[fill="#ffd23f"]')).toHaveCount(0);
+  });
+
+  test('a 7-day streak wins Clover the bunny, a friend hearts can\'t unlock', async ({ game, page }) => {
+    await game.seed({ pony: makePony({ hearts: 100, streak: streak(6, TODAY - 1), owned: ['stable-rusty', 'saddle-mint'] }), rider: { ...RIDER, outfits: ['outfit-stars'] } });
+    await game.open();
+    const list = page.locator('#flist');
+    await expect(list.getByRole('button', { name: /7-day streak/ }), 'even with 100 hearts').toBeDisabled();
+    await expect(list.getByRole('button', { name: /25-day streak/ })).toBeDisabled();
+
+    await game.paddock.care('feed').click();
+    await list.getByRole('button', { name: /Clover/ }).click();
+
+    await expect(game.paddock.scene).toHaveAttribute('data-friend', 'bunny');
+    await expect(page.locator('#friendSpot .friend.bunny')).toBeVisible();
+    await expect(list.getByRole('button', { name: /25-day streak/ }), 'Prickles is still to win').toBeDisabled();
+  });
+
+  test('a 30-day streak wins the matching champion\'s saddle and show jacket', async ({ game }) => {
+    await game.seed({ pony: makePony({ streak: streak(29, TODAY - 1) }) });
+    await game.open();
+
+    await game.paddock.care('feed').click();
+
+    expect((await game.savedPony()).owned).toEqual(expect.arrayContaining(['saddle-mint', 'bunny', 'saddle-sunset', 'saddle-unicorn', 'hedgehog', 'saddle-champ']));
+    expect((await game.stored(RIDER_KEY)).outfits).toEqual(['outfit-stars', 'outfit-rainbow', 'outfit-champ']);
   });
 });
 

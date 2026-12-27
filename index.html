@@ -85,7 +85,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:700;text
 #friendSpot.tongue-out .tongue{transform:scaleY(1);animation:pant .3s ease-in-out .15s infinite alternate}
 @keyframes pant{from{transform:scaleY(1)}to{transform:scaleY(.75)}}
 .friend{display:none}
-[data-friend=cat] .cat,[data-friend=dog] .dog,[data-friend=donkey] .donkey,[data-friend=goat] .goat{display:inline}
+[data-friend=cat] .cat,[data-friend=dog] .dog,[data-friend=donkey] .donkey,[data-friend=goat] .goat,[data-friend=bunny] .bunny,[data-friend=hedgehog] .hedgehog{display:inline}
 #fbob{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 2.4s ease-in-out infinite}
 #fbob.hop{animation:hop .4s ease-in-out 2}
 .wag{transform-box:fill-box;transform-origin:100% 100%;animation:wag .4s ease-in-out infinite alternate}
@@ -559,6 +559,29 @@ dialog::backdrop{background:#2b234080}
         <path d="M36 -46 L38 -36 L42 -46Z" fill="#e8e3d8"/>
         <circle cx="33" cy="-58" r="2" fill="#2b2340"/><circle cx="42" cy="-50" r="1.4" fill="#7a5560"/>
       </g>
+      <g class="friend bunny">
+        <ellipse cx="0" cy="0" rx="20" ry="4.5" fill="#0002" stroke="none"/>
+        <circle cx="-17" cy="-15" r="6.5" fill="#fff"/>
+        <ellipse cx="-2" cy="-14" rx="17" ry="14" fill="#e9e4ef"/>
+        <ellipse cx="7" cy="-3.5" rx="9" ry="4" fill="#d9d2e2"/>
+        <ellipse cx="8" cy="-49" rx="4.5" ry="14" transform="rotate(-12 8 -49)" fill="#e9e4ef"/><ellipse cx="8" cy="-49" rx="2.2" ry="10" transform="rotate(-12 8 -49)" fill="#ffc2d9"/>
+        <ellipse cx="16" cy="-50" rx="4.5" ry="14" transform="rotate(10 16 -50)" fill="#ddd6e6"/><ellipse cx="16" cy="-50" rx="2.2" ry="10" transform="rotate(10 16 -50)" fill="#ffb3cf"/>
+        <circle cx="13" cy="-29" r="11" fill="#e9e4ef"/>
+        <circle cx="17" cy="-31" r="2.2" fill="#2b2340"/>
+        <circle cx="23" cy="-26.5" r="1.8" fill="#ff8fb8"/>
+        <circle cx="16" cy="-25" r="2.6" fill="#ff8fb8" opacity=".45"/>
+        <path d="M22 -25 l8 -2 M22 -24 l8 2" stroke="#2b234060" stroke-width="1"/>
+      </g>
+      <g class="friend hedgehog">
+        <ellipse cx="2" cy="0" rx="25" ry="4.5" fill="#0002" stroke="none"/>
+        <path d="M-30.8 -7.3 L-24.6 -9.2 L-29.4 -12.8 L-22.7 -13.3 L-26.0 -17.8 L-19.4 -16.9 L-21.0 -21.9 L-14.9 -19.7 L-14.7 -24.8 L-9.7 -21.4 L-7.7 -26.3 L-4.0 -22.0 L-0.3 -26.3 L1.7 -21.4 L6.7 -24.8 L6.9 -19.7 L13.0 -21.9 L11.4 -16.9 L18.0 -17.8 L14.7 -13.3 L21.4 -12.8 L16.6 -9.2 L22.8 -7.3 L14 -3 L-24 -3Z" fill="#7a5638"/>
+        <ellipse cx="-4" cy="-8" rx="19" ry="9" fill="#8f6a48"/>
+        <path d="M6 -19 Q20 -16 28 -7 Q20 -1 6 -2Z" fill="#f1d9b5"/>
+        <circle cx="10" cy="-18" r="2.8" fill="#d9b98f"/>
+        <circle cx="28.5" cy="-7" r="2.4" fill="#2b2340"/>
+        <circle cx="17" cy="-12" r="1.9" fill="#2b2340"/>
+        <g fill="#5a3f2a"><ellipse cx="-10" cy="-1.5" rx="4" ry="2"/><ellipse cx="10" cy="-1.5" rx="4" ry="2"/></g>
+      </g>
     </g></g>
     <text id="zzz" x="420" y="150" hidden>z z Z</text>
     <text id="shock" x="425" y="150" hidden>!!</text>
@@ -737,6 +760,7 @@ dialog::backdrop{background:#2b234080}
         <span class="rl">Hair style</span><div class="chips" data-field="style" id="rStyle"></div>
         <span class="rl">Riding hat</span><div class="sw" data-field="hat" id="rHat"></div>
         <span class="rl">Jacket</span><div class="sw" data-field="top" id="rTop"></div>
+        <span class="rl">Special outfits</span><div class="chips" data-field="outfit" id="rOutfit"></div>
       </div>
     </div>
     <div class="row"><button type="submit" class="go" style="font-size:19px">Save my rider</button></div>
@@ -825,7 +849,10 @@ const FRIENDS = [
   { key: 'cat',    name: 'Whiskers', kind: 'cat',    hearts: 10, says: ['Meow!', 'Purrrr...', 'Got any fish?'] },
   { key: 'dog',    name: 'Biscuit',  kind: 'dog',    hearts: 25, says: ['Woof woof!', 'Wanna play fetch?', 'I love everyone!'] },
   { key: 'donkey', name: 'Dougal',   kind: 'donkey', hearts: 45, says: ['Hee-haw!', 'I like carrots too.', 'Best buddies forever!'] },
-  { key: 'goat',   name: 'Gertie',   kind: 'goat',   hearts: 70, says: ['Baaa!', 'Can I eat your hat?', 'This grass is tasty!'] }
+  { key: 'goat',   name: 'Gertie',   kind: 'goat',   hearts: 70, says: ['Baaa!', 'Can I eat your hat?', 'This grass is tasty!'] },
+  // these two have no hearts: you can only win them with a streak (see STREAK_PRIZES)
+  { key: 'bunny',    name: 'Clover',   kind: 'bunny',    says: ['Boing!', 'Got any carrots?', 'Hop hop hop!', 'My ears are the best ears.'] },
+  { key: 'hedgehog', name: 'Prickles', kind: 'hedgehog', says: ['Snuffle snuffle...', 'Mind my spikes!', 'I found a beetle!', 'Hugs? Carefully!'] }
 ];
 
 // Hearts you earn each time you feed, play or brush
@@ -870,14 +897,15 @@ const POO_SPLAT_CHANCE = 0.1;    // the chance your rider flings the last poo at
 // How the animals move around the paddock
 const PONY_WALK_SPEED = 38;        // bigger = faster walking
 const PONY_GRAZE_CHANCE = 0.35;    // 0 = never grazes, 1 = always grazing
-const FRIEND_SPEED = { cat: 35, dog: 65, donkey: 28, goat: 45 };
-const FRIEND_SIZE = { cat: 1, dog: 1, donkey: 1.35, goat: 1 };   // how big each friend is (1 = normal size)
+const FRIEND_SPEED = { cat: 35, dog: 65, donkey: 28, goat: 45, bunny: 55, hedgehog: 16 };
+const FRIEND_SIZE = { cat: 1, dog: 1, donkey: 1.35, goat: 1, bunny: 1, hedgehog: 1 };   // how big each friend is (1 = normal size)
 const TONGUE_SECONDS = 2.5;       // how long the dog sticks its tongue out when you tap it
 // PICKING UP FRIENDS: double-click (or double-tap) these friends to carry them, double-click again to let go
-const CARRY_FRIENDS = ['cat', 'dog'];
+const CARRY_FRIENDS = ['cat', 'dog', 'bunny'];
 const CARRY_WORDS = {
   cat: { up: ['Mrrrow?! Where are we going?', 'Hey! Put me down!', 'Fine... carry me then.'], down: ['I meant to do that.', 'Landed on my paws, of course.', 'Hmph.'] },
-  dog: { up: ['I believe I can fly!', 'Weeeeeee!', 'I\'m flying!'], down: ['Again! Again!', 'That was the BEST!', 'Woof woof!'] }
+  dog: { up: ['I believe I can fly!', 'Weeeeeee!', 'I\'m flying!'], down: ['Again! Again!', 'That was the BEST!', 'Woof woof!'] },
+  bunny: { up: ['Boing?!', 'My ears are flapping!', 'Higher than a hop!'], down: ['Hop hop!', 'Soft landing!', 'Wheee... boing!'] }
 };
 const DOG_WAKES_PONY_CHANCE = 0.25; // tap the dog while the pony sleeps: 0.25 = a 1 in 4 chance it gives the pony a fright
 const FRIGHT_SECONDS = [3, 5];      // the fright lasts somewhere between these many seconds, then the pony goes back to sleep
@@ -900,11 +928,11 @@ const SHOP = [
   { key: 'saddle-pink',    type: 'saddle', name: 'Pretty pink saddle',  price: 60,  fancy: 4, jump: 2, pad: '#ffb3d1', seat: '#d94f8a' },
   { key: 'saddle-starry',  type: 'saddle', name: 'Starry night saddle', price: 120, fancy: 6, jump: 3, pad: '#3a4fa8', seat: '#23306e' },
   { key: 'saddle-royal',   type: 'saddle', name: 'Royal gold saddle',   price: 250, fancy: 8, jump: 4, pad: '#b3122e', seat: '#d4a017' },
-  // STREAK PRIZES: you can't buy these! streak = how many days in a row you need to win it
-  { key: 'saddle-mint',    type: 'saddle', name: 'Mint candy saddle',    streak: 3,  fancy: 3,  jump: 2,          pad: '#b8f2e6', seat: '#2ec4b6' },
-  { key: 'saddle-sunset',  type: 'saddle', name: 'Sunset saddle',        streak: 7,  fancy: 5,  jump: 3, luck: 1, pad: '#ffb347', seat: '#ff5d5d' },
-  { key: 'saddle-unicorn', type: 'saddle', name: 'Unicorn dream saddle', streak: 14, fancy: 7,  jump: 3, luck: 2, pad: '#e0c3fc', seat: '#8f5bff' },
-  { key: 'saddle-champ',   type: 'saddle', name: 'Champion\'s saddle',   streak: 30, fancy: 10, jump: 5, luck: 2, pad: '#ffffff', seat: '#d4a017' },
+  // streak prizes: these can't be bought, you win them (see STREAK_PRIZES)
+  { key: 'saddle-mint',    type: 'saddle', name: 'Mint candy saddle',    fancy: 3,  jump: 2,          pad: '#b8f2e6', seat: '#2ec4b6' },
+  { key: 'saddle-sunset',  type: 'saddle', name: 'Sunset saddle',        fancy: 5,  jump: 3, luck: 1, pad: '#ffb347', seat: '#ff5d5d' },
+  { key: 'saddle-unicorn', type: 'saddle', name: 'Unicorn dream saddle', fancy: 7,  jump: 3, luck: 2, pad: '#e0c3fc', seat: '#8f5bff' },
+  { key: 'saddle-champ',   type: 'saddle', name: 'Champion\'s saddle',   fancy: 10, jump: 5, luck: 2, pad: '#ffffff', seat: '#d4a017' },
   { key: 'hat-bow',        type: 'hat',    name: 'Mane bow',            price: 25,  fancy: 2, luck: 1 },
   { key: 'hat-flowers',    type: 'hat',    name: 'Flower crown',        price: 70,  fancy: 4, luck: 2 },
   { key: 'hat-tiara',      type: 'hat',    name: 'Sparkly tiara',       price: 180, fancy: 6, luck: 3 },
@@ -987,6 +1015,28 @@ const STREAK_COINS_PER_DAY = 2;   // ...and this many more for every day after t
 const STREAK_COINS_MAX = 30;      // ...up to this many a day. (The streak prizes are in the SHOP, marked "streak")
 const HAY_BALE_EVERY = 7;         // earn a hay bale every this many days. A hay bale saves your streak if you miss a day
 const MAX_HAY_BALES = 2;          // the most hay bales you can keep at once
+
+// STREAK PRIZES: what you win, and after how many days in a row. You can't buy any of these!
+// A prize can be a SHOP item, a rider outfit (RIDER_OUTFITS below) or a friend (FRIENDS above).
+const STREAK_PRIZES = [
+  { days: 3,  prize: 'saddle-mint' },
+  { days: 5,  prize: 'outfit-stars' },
+  { days: 7,  prize: 'bunny' },
+  { days: 10, prize: 'saddle-sunset' },
+  { days: 14, prize: 'outfit-rainbow' },
+  { days: 21, prize: 'saddle-unicorn' },
+  { days: 25, prize: 'hedgehog' },
+  { days: 30, prize: 'saddle-champ' },
+  { days: 30, prize: 'outfit-champ' }   // a matching set!
+];
+
+// RIDER OUTFITS: special outfits for your rider (won with streaks). top = jacket colour, hat = riding hat colour,
+// look = the extra bits drawn on the jacket ('stars', 'rainbow' or 'champion')
+const RIDER_OUTFITS = [
+  { key: 'outfit-stars',   name: 'Sparkly star jacket',     top: '#3a4fa8', hat: '#3a4fa8', look: 'stars' },
+  { key: 'outfit-rainbow', name: 'Rainbow jumper',          top: '#ff5d5d', hat: '#8f5bff', look: 'rainbow' },
+  { key: 'outfit-champ',   name: 'Champion\'s show jacket', top: '#23306e', hat: '#2b2340', look: 'champion' }
+];
 
 // AWAY FOR TOO LONG: days the game was closed (pony sitter days don't count)
 const MISSED_YOU_DAYS = 2;        // the pony missed you very much
@@ -1227,9 +1277,11 @@ function renderFriends() {
   if (!pony) return;
   const h = pony.hearts || 0;
   $('heartCount').textContent = '♥ ' + h + ' friendship heart' + (h === 1 ? '' : 's');
-  $('flist').innerHTML = FRIENDS.map(f => h >= f.hearts
+  // most friends unlock with hearts; some can only be won with a streak
+  const open = f => f.hearts != null ? h >= f.hearts : pony.owned.includes(f.key);
+  $('flist').innerHTML = FRIENDS.map(f => open(f)
     ? `<button type="button" data-f="${f.key}" aria-pressed="${pony.friend === f.key}">${esc(nameOf(f.key))}<small>the ${f.kind}</small></button>`
-    : `<button type="button" disabled>Locked<small>${f.hearts} hearts</small></button>`
+    : `<button type="button" disabled>Locked<small>${f.hearts != null ? f.hearts + ' hearts' : prizeDays(f.key) + '-day streak'}</small></button>`
   ).join('');
   const next = FRIENDS.find(f => f.hearts > h);
   $('friendTip').textContent = pony.friend
@@ -1408,8 +1460,8 @@ function renderShop() {
     `<button type="button" data-t="${k}" aria-pressed="${k === shopTab}">${label}</button>`).join('');
   $('items').innerHTML = SHOP.filter(it => it.type === shopTab).map(it => {
     let note, btn;
-    if (!pony.owned.includes(it.key) && it.streak) {
-      note = '<span class="lock">Win it with a ' + it.streak + '-day streak</span>';
+    if (!pony.owned.includes(it.key) && prizeDays(it.key)) {
+      note = '<span class="lock">Win it with a ' + prizeDays(it.key) + '-day streak</span>';
       btn = `<div class="btns"><button type="button" data-k="${it.key}" data-try="1" class="${preview === it.key ? 'on' : ''}">${preview === it.key ? 'Stop' : 'Try'}</button>` +
         `<button type="button" class="buy" disabled>Streak prize</button></div>`;
     } else if (!pony.owned.includes(it.key)) {
@@ -1444,7 +1496,7 @@ function useItem(it, forceOn) {
 function shopClick(key) {
   const it = itemOf(key);
   clearTimeout(previewTimer); preview = null;
-  if (it.streak && !pony.owned.includes(key)) return say('Keep your streak going to win the ' + it.name.toLowerCase() + '!');
+  if (prizeDays(key) && !pony.owned.includes(key)) return say('Keep your streak going to win the ' + it.name.toLowerCase() + '!');
   if (!pony.owned.includes(key)) {
     if (pony.coins < it.price) return say('You need ' + (it.price - pony.coins) + ' more coins for that.');
     pony.coins -= it.price;
@@ -1674,7 +1726,27 @@ const dayNum = t => { const d = new Date(t); return Math.round(new Date(d.getFul
 const dayName = t => new Date(t).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 const streakOf = () => pony.streak || (pony.streak = { days: 0, last: null, best: 0, bales: 0 });
 const streakCoins = days => Math.min(STREAK_COINS_MAX, STREAK_COINS_START + STREAK_COINS_PER_DAY * (days - 1));
-const streakPrizes = () => SHOP.filter(it => it.streak).sort((a, b) => a.streak - b.streak);
+// streak prizes: a SHOP item, a rider outfit or a friend
+const prizeDays = key => { const p = STREAK_PRIZES.find(p => p.prize === key); return p ? p.days : 0; };
+const outfitOf = key => RIDER_OUTFITS.find(o => o.key === key);
+const riderOutfits = () => (rider && rider.outfits) || [];
+function prizeInfo(key) {
+  const it = SHOP.find(i => i.key === key);
+  if (it) return { label: 'the ' + it.name, won: () => pony.owned.includes(key), give: () => pony.owned.push(key),
+    news: 'You won the ' + it.name + '! Find it in the shop.' };
+  const o = outfitOf(key);
+  if (o) return { label: 'the ' + o.name + ' for your rider', won: () => riderOutfits().includes(key), give: () => giveOutfit(key),
+    news: 'You won the ' + o.name + '! Put it on in Edit rider.' };
+  const fr = FRIENDS.find(x => x.key === key);
+  if (fr) return { label: fr.name + ' the ' + fr.kind, won: () => pony.owned.includes(key), give: () => pony.owned.push(key),
+    news: 'You won a new friend: ' + fr.name + ' the ' + fr.kind + '! Find them under Friends.' };
+  return null;
+}
+// rider outfits belong to the rider, so you keep them even with a new pony
+function giveOutfit(key) {
+  rider = { ...riderOr(), outfits: [...riderOutfits(), key] };
+  try { localStorage.setItem(RIDER_KEY, JSON.stringify(rider)); } catch (e) {}
+}
 const sitterOn = day => { const s = pony.sitter; return !!s && day >= dayNum(s.from) && day <= dayNum(s.until); };
 const sitterHere = () => !!pony.sitter && pony.sitter.until > Date.now();
 // days you didn't look after your pony since your last streak day (pony sitter days don't count)
@@ -1703,13 +1775,14 @@ function streakDay() {
   pony.coins += coins;
   news.unshift(st.days === 1 ? 'Day 1 of your streak! +' + coins + ' coins' : st.days + ' days in a row! +' + coins + ' coins');
   if (st.days % HAY_BALE_EVERY === 0 && st.bales < MAX_HAY_BALES) { st.bales++; news.push('You earned a hay bale! It saves your streak if you miss a day.'); }
-  for (const it of streakPrizes()) {
-    if (it.streak <= st.days && !pony.owned.includes(it.key)) { pony.owned.push(it.key); news.push('You won the ' + it.name + '! Find it in the shop.'); }
+  for (const p of STREAK_PRIZES) {
+    const prize = prizeInfo(p.prize);
+    if (prize && p.days <= st.days && !prize.won()) { prize.give(); news.push(prize.news); }
   }
   setTimeout(() => pop('+' + coins, '#e0ab20', 1), 900);
   // the news comes one after another, after the care message
   news.forEach((n, i) => setTimeout(() => { if (pony) { say(n, 3500); pop('★', '#ffc93c', 5); } }, 2000 + i * 3600));
-  renderStreak(); renderShop();
+  renderStreak(); renderShop(); renderFriends();
 }
 
 function renderStreak() {
@@ -1717,11 +1790,11 @@ function renderStreak() {
   const st = streakOf(), today = dayNum(Date.now()), done = st.last === today;
   const days = st.last != null && missedDays(st, today) <= st.bales ? st.days : 0;
   $('streakCount').textContent = days ? '★ ' + days + (days === 1 ? ' day' : ' days in a row') : 'No streak yet';
-  const unwon = streakPrizes().filter(it => !pony.owned.includes(it.key));
-  const next = unwon.find(it => it.streak > days) || unwon[0];
+  const unwon = STREAK_PRIZES.filter(p => prizeInfo(p.prize) && !prizeInfo(p.prize).won());
+  const next = unwon.find(p => p.days > days) || unwon[0];
   let txt = done ? 'Done for today! Come back tomorrow to keep it going.'
     : 'Look after ' + pony.name + ' today to ' + (days ? 'keep your streak going!' : 'start a streak!');
-  if (next) txt += ' Next prize: the ' + next.name + ' at ' + next.streak + ' days.';
+  if (next) txt += ' Next prize: ' + prizeInfo(next.prize).label + ' at ' + next.days + ' days.';
   if (st.bales) txt += ' Hay bales: ' + st.bales + ' (each one saves your streak if you miss a day).';
   $('streakTxt').textContent = txt;
   $('sitterTxt').textContent = sitterHere() ? 'A pony sitter is looking after ' + pony.name + ' until ' + dayName(pony.sitter.until) + '.' : 'Going away? A pony sitter keeps ' + pony.name + ' happy and your streak safe.';
@@ -1920,23 +1993,43 @@ const riderOr = () => rider || DEFAULT_RIDER;
 let draft = null;   // the rider being designed on the "Create your rider" screen
 
 // draws the rider. pose 'stand' = standing (feet at 0,0); 'ride' = sitting on a saddle (hips at 0,0)
+// a five-pointed star, for the sparkly jacket
+const starD = (cx, cy, r) => {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r;
+    d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+};
+// the extra bits drawn on a special outfit's jacket (part 'hat': the bits drawn on top of the riding hat)
+function outfitLook(look, part) {
+  if (part === 'hat') return look === 'stars' ? `<path d="${starD(5, -96, 2.6)}" fill="#ffd23f"/>` : '';
+  if (look === 'stars') return [[-5, -64, 2.8], [-6, -55, 2.6], [-5, -46, 2.8]].map(([x, y, r]) => `<path d="${starD(x, y, r)}" fill="#ffd23f"/>`).join('');
+  if (look === 'rainbow') return ['#ff5d5d', '#ffb347', '#ffd23f', '#3ccf8e', '#3fb8ff', '#8f5bff'].map((c, i) => `<rect x="-10" y="${-64 + i * 3}" width="20" height="3" fill="${c}"/>`).join('');
+  if (look === 'champion') return `<g fill="#ffd23f"><circle cx="-3" cy="-50" r="1.3"/><circle cx="-3" cy="-44" r="1.3"/></g>` +
+    `<path d="M-7 -61 l-2 8 2-1.5 1.5 2Z M-4 -61 l2 8-2-1.5-1.5 2Z" fill="#e63946"/><circle cx="-5.5" cy="-63" r="3.4" fill="#e63946"/><circle cx="-5.5" cy="-63" r="1.4" fill="#ffd23f"/>`;
+  return '';
+}
 function riderSvg(r, pose) {
   const ride = pose === 'ride', jod = '#f3ecdc', boot = '#3a2a2a', hair = esc(r.hair), skin = esc(r.skin);
+  const outfit = outfitOf(r.outfit), top = esc(outfit ? outfit.top : r.top), hat = esc(outfit ? outfit.hat : r.hat);
   const backHair = {
     Ponytail: `<path d="M-8 -92 Q-25 -88 -20 -62 Q-14 -71 -9 -80Z" fill="${hair}"/>`,
-    Plaits: `<g fill="${hair}"><circle cx="-6" cy="-80" r="3.6"/><circle cx="-7" cy="-74" r="3.6"/><circle cx="-7.5" cy="-68" r="3.6"/><circle cx="-8" cy="-62" r="3.4"/></g><rect x="-11" y="-59" width="6" height="3" rx="1.5" fill="${esc(r.top)}"/>`,
+    Plaits: `<g fill="${hair}"><circle cx="-6" cy="-80" r="3.6"/><circle cx="-7" cy="-74" r="3.6"/><circle cx="-7.5" cy="-68" r="3.6"/><circle cx="-8" cy="-62" r="3.4"/></g><rect x="-11" y="-59" width="6" height="3" rx="1.5" fill="${top}"/>`,
     Bob: `<ellipse cx="-3" cy="-84" rx="13" ry="13.5" fill="${hair}"/>`,
     Long: `<path d="M-9 -96 Q-21 -72 -15 -52 L-3 -55 Q-7 -72 -2 -92Z" fill="${hair}"/>`,
     Curly: `<g fill="${hair}"><circle cx="-9" cy="-92" r="6"/><circle cx="-13" cy="-83" r="6"/><circle cx="-11" cy="-74" r="5.5"/><circle cx="-5" cy="-70" r="4.5"/></g>`,
     Short: ''
   }[r.style] || '';
   const arm = ride
-    ? `<path d="M1 -68 L9 -56 L18 -53" stroke="${esc(r.top)}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="-53" r="3.5" fill="${skin}"/>`
-    : `<g class="rarm"><path d="M1 -68 L5 -46" stroke="${esc(r.top)}" stroke-width="7" stroke-linecap="round"/><g class="rprop" transform="translate(5.5 -44)"></g><circle cx="5.5" cy="-44" r="3.5" fill="${skin}"/></g>`;
+    ? `<path d="M1 -68 L9 -56 L18 -53" stroke="${top}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="-53" r="3.5" fill="${skin}"/>`
+    : `<g class="rarm"><path d="M1 -68 L5 -46" stroke="${top}" stroke-width="7" stroke-linecap="round"/><g class="rprop" transform="translate(5.5 -44)"></g><circle cx="5.5" cy="-44" r="3.5" fill="${skin}"/></g>`;
   const upper = `
     ${backHair}
     <rect x="-2" y="-77" width="7" height="8" fill="${skin}"/>
-    <rect x="-10" y="-72" width="20" height="34" rx="8" fill="${esc(r.top)}"/>
+    <rect x="-10" y="-72" width="20" height="34" rx="8" fill="${top}"/>
+    ${outfit ? outfitLook(outfit.look) : ''}
     <path d="M-2 -72 L3 -65 L8 -72Z" fill="#fff"/>
     <circle cx="2" cy="-86" r="12" fill="${skin}"/>
     <circle cx="-2" cy="-85" r="2.6" fill="${skin}"/>
@@ -1944,9 +2037,10 @@ function riderSvg(r, pose) {
     <circle cx="8" cy="-87" r="2.6" fill="#fff" stroke="none"/><circle cx="8.6" cy="-87" r="1.7" fill="#2b2340" stroke="none"/>
     <circle cx="7" cy="-82" r="2.4" fill="#ff8fb8" opacity=".5" stroke="none"/>
     <path d="M8 -80 Q10 -78.6 12.2 -80" stroke="#c0485e" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-    <path d="M-11 -90 A13 13 0 0 1 15 -90 Z" fill="${esc(r.hat)}"/>
-    <path d="M13 -91 Q20 -91 22 -88 L13 -88Z" fill="${esc(r.hat)}"/>
-    <circle cx="2" cy="-103" r="1.8" fill="${esc(r.hat)}"/>
+    <path d="M-11 -90 A13 13 0 0 1 15 -90 Z" fill="${hat}"/>
+    <path d="M13 -91 Q20 -91 22 -88 L13 -88Z" fill="${hat}"/>
+    <circle cx="2" cy="-103" r="1.8" fill="${hat}"/>
+    ${outfit ? outfitLook(outfit.look, 'hat') : ''}
     ${arm}`;
   if (ride) return `
     <path d="M-2 -2 L10 14 L7 30" stroke="${jod}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1966,6 +2060,11 @@ function riderRow(id, values, field, words) {
 function renderRiderDlg() {
   riderRow('rSkin', SKINS, 'skin'); riderRow('rHair', HAIRS, 'hair'); riderRow('rStyle', HAIR_STYLES, 'style', true);
   riderRow('rHat', RIDING_HATS, 'hat'); riderRow('rTop', JACKETS, 'top');
+  // outfits are won with streaks: the locked ones say how
+  const have = draft.outfits || [];
+  $('rOutfit').innerHTML = `<button type="button" data-v="" aria-pressed="${!draft.outfit}">None</button>` + RIDER_OUTFITS.map(o => have.includes(o.key)
+    ? `<button type="button" data-v="${o.key}" aria-pressed="${draft.outfit === o.key}">${esc(o.name)}</button>`
+    : `<button type="button" disabled>${esc(o.name)} · ${prizeDays(o.key)}-day streak</button>`).join('');
   $('riderPrev').innerHTML = riderSvg(draft, 'stand');
 }
 function openRider() {
@@ -1977,7 +2076,9 @@ function openRider() {
 }
 $('riderDlg').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
-  draft[b.parentElement.dataset.field] = b.dataset.v;
+  const field = b.parentElement.dataset.field;
+  draft[field] = b.dataset.v;
+  if (field === 'top' || field === 'hat') draft.outfit = '';   // picking a colour takes the special outfit off
   renderRiderDlg();
 });
 $('riderForm').addEventListener('submit', e => {
@@ -2977,7 +3078,7 @@ document.addEventListener('keyup', e => { if (S) S.keys.delete(e.key); });
 // ---- the "How to play" guide (numbers come from the settings, so it's always right) ----
 function helpText() {
   const mins = n => n >= 90 ? 'about ' + Math.round(n / 60) + ' hours' : 'about ' + Math.round(n) + ' minutes';
-  const friendList = FRIENDS.map(f => `<li>A ${f.kind} at <b>${f.hearts} hearts</b></li>`).join('');
+  const friendList = FRIENDS.filter(f => f.hearts != null).map(f => `<li>A ${f.kind} at <b>${f.hearts} hearts</b></li>`).join('');
   return `
   <h3>Getting started</h3>
   <p>Pick a breed, a coat colour and a mane colour, then give your pony a name and press <b>Adopt</b>.
@@ -3104,8 +3205,8 @@ function helpText() {
   <h3>Streaks</h3>
   <p>Look after your pony (feed, play, brush, muck out or play a game) at least once a day to build a <b>streak</b>.
   Every streak day gives you coins: ${STREAK_COINS_START} on day 1, then ${STREAK_COINS_PER_DAY} more each day, up to ${STREAK_COINS_MAX} a day.</p>
-  <p>Long streaks win <b>prizes you can't buy</b>:</p>
-  <ul>${streakPrizes().map(it => `<li><b>${it.name}</b> at ${it.streak} days in a row</li>`).join('')}</ul>
+  <p>Long streaks win <b>prizes you can't buy</b>: special saddles, outfits for your rider, and friends you can't unlock with hearts.</p>
+  <ul>${STREAK_PRIZES.map(p => `<li>${p.days} days in a row: <b>${prizeInfo(p.prize).label}</b></li>`).join('')}</ul>
   <p>Every ${HAY_BALE_EVERY} days you earn a <b>hay bale</b> (you can keep ${MAX_HAY_BALES}). If you miss a day, a hay bale saves your streak.</p>
 
   <h3>Going away</h3>
