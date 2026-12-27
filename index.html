@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lily's Pony Pals</title>
+<!-- so it can be added to a phone's Home Screen and open like an app -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pony Pals">
+<meta name="theme-color" content="#8fd3ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -940,6 +948,8 @@ function save() {
   pony.last = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(pony)); } catch (e) {}
 }
+// ask the browser not to clear the save when the phone needs space (it may say no, and that's fine)
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 const clamp = n => Math.max(0, Math.min(100, n));
 // show or hide part of a drawing (drawings need the "hidden" attribute set directly)
 const vis = (id, on) => $(id).toggleAttribute('hidden', !on);
