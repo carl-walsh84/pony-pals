@@ -3406,7 +3406,9 @@ pony = load();
 if (pony && pony.poos) pony.poos.forEach(p => delete p.scooping);   // poos left half-mucked-out last time
 if (pony && pony.name) {
   const { away, covered } = awayTime(pony.last || Date.now(), Date.now());
-  const awayDays = away / DAY_MS;
+  // ponies saved before streaks and running away existed get a fresh start with the new rules (no surprise run-away)
+  const awayDays = pony.streak ? away / DAY_MS : 0;
+  streakOf();
   if (!pony.runaway && awayDays >= RUN_AWAY_DAYS) runAway(awayDays);
   if (pony.runaway) showRescue();
   else {

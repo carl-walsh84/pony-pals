@@ -120,3 +120,15 @@ test('the empty paddock still shows your own stable and decorations, not everyth
   await expect(page.locator('#scene [data-item="stable-royal"]')).toBeHidden();
   await expect(page.locator('#scene [data-item="decor-rainbow"]')).toBeHidden();
 });
+
+test('a pony saved before running away existed doesn\'t run away the first time the new game opens', async ({ game, page }) => {
+  const oldSave = makePony({ last: START.getTime() - 20 * DAY });
+  delete (oldSave as Record<string, unknown>).streak;   // saves from before streaks have no streak at all
+  await game.seed({ pony: oldSave });
+  await game.open();
+
+  await expect(game.paddock.carePanel()).toBeVisible();
+  await expect(page.locator('#rescue')).toBeHidden();
+  await expect(page.locator('#streakCount')).toHaveText('No streak yet');
+  expect((await game.savedPony()).streak, 'from now on the new rules apply').toMatchObject({ days: 0 });
+});
