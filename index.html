@@ -248,6 +248,12 @@ input[type=text]{font:inherit;font-size:20px;width:100%;padding:10px 14px;border
 .go{background:var(--pink);color:#fff;border:0;font-weight:700;font-size:21px;padding:10px 28px;margin-top:4px}
 dialog{border:0;border-radius:24px;padding:24px;background:var(--card);color:var(--ink);max-width:340px;text-align:center}
 dialog::backdrop{background:#2b234080}
+#backupDlg{max-width:440px;width:calc(100% - 24px)}
+#backupDlg h2{margin:0 0 8px;font-size:26px;line-height:1.1}
+#backupDlg p{margin:6px 0;font-size:16px}
+.code{display:block;width:100%;min-height:120px;margin-top:10px;font:13px/1.35 ui-monospace,Consolas,monospace;word-break:break-all;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+#backupMsg{min-height:1.4em;font-weight:600}
+.linkbtn{background:none;border:0;padding:0;min-height:0;color:var(--pink);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .row{display:flex;gap:10px;justify-content:center;margin-top:14px}.row button{padding:0 20px}
 .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .help{padding:0 16px;font-weight:600;background:var(--card)}
@@ -563,6 +569,7 @@ dialog::backdrop{background:#2b234080}
       <span class="lbl">Breed</span><div class="breeds" id="breedPick"></div>
       <p id="breedFact"></p>
       <p style="margin:10px 0 0">Tip: tap the pony once you've adopted it to give it a pat.</p>
+      <p style="margin:10px 0 0">Already have a pony on another phone? <button type="button" class="linkbtn" id="restoreBtn">Use a backup code</button></p>
     </div>
     <div>
       <span class="big" style="display:block;font-weight:600;font-size:20px">Coat colour</span><div class="sw" id="coatSw"></div>
@@ -598,7 +605,7 @@ dialog::backdrop{background:#2b234080}
     <div class="tabs" id="tabs"></div>
     <div class="items" id="items"></div>
   </div>
-  <div class="foot"><span id="tipTxt">Keep every bar topped up to make your pony happy.</span><span><button class="small" id="riderBtn">Edit rider</button><button class="small" id="restart">Start over</button></span></div>
+  <div class="foot"><span id="tipTxt">Keep every bar topped up to make your pony happy.</span><span><button class="small" id="riderBtn">Edit rider</button><button class="small" id="backupBtn">Backup</button><button class="small" id="restart">Start over</button></span></div>
 </section>
 
 <!-- THE DRESSAGE ARENA (a full-screen mini game) -->
@@ -725,6 +732,24 @@ dialog::backdrop{background:#2b234080}
     <input type="text" id="friendIn" maxlength="16" autocomplete="off" aria-labelledby="nameTitle">
     <div class="row"><button type="submit" style="background:var(--pink);color:#fff;border:0">Save name</button></div>
   </form>
+</dialog>
+<!-- BACKUP CODE: take your pony to another phone or browser -->
+<dialog id="backupDlg" aria-labelledby="backupTitle">
+  <h2 id="backupTitle">Backup code</h2>
+  <div id="backupSave">
+    <p id="backupWho"></p>
+    <p>Keep this code somewhere safe, like a message to yourself. Paste it into Pony Pals on any phone to bring everything back.</p>
+    <textarea class="code" id="backupOut" readonly aria-label="Your backup code"></textarea>
+    <div class="row"><button id="backupCopy" class="go" style="font-size:18px">Copy code</button><button id="backupShare" hidden>Share</button></div>
+  </div>
+  <div id="backupLoad">
+    <p>Paste your backup code here to bring your pony back.</p>
+    <textarea class="code" id="backupIn" aria-label="Paste your backup code" autocomplete="off" spellcheck="false"></textarea>
+    <div class="row"><button id="backupRestore" class="go" style="font-size:18px">Bring my pony back</button></div>
+  </div>
+  <p id="backupMsg" role="status"></p>
+  <div class="row"><button id="backupSwap" class="linkbtn"></button></div>
+  <div class="row"><button id="backupClose">Close</button></div>
 </dialog>
 <dialog id="byeDlg">
   <p id="byeTxt" style="margin:0;font-size:19px">Start over with a new pony?</p>
@@ -1577,6 +1602,87 @@ $('byeYes').addEventListener('click', () => {
   riderJobs.length = 0; job = null;
   clearTimeout(previewTimer); preview = null;
   showAdopt();
+});
+
+/* ============================================================
+   BACKUP CODES - take your pony to another phone or browser
+   ============================================================ */
+// A backup code is everything the game saves (pony, rider, scoreboards), packed into one line of text.
+const BACKUP_PREFIX = 'PONYPALS1-';
+function backupKeys() {
+  const keys = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pony-')) keys.push(k); } } catch (e) {}
+  return keys;
+}
+function makeBackup() {
+  save();
+  const data = {};
+  backupKeys().forEach(k => { try { data[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {} });
+  data[SAVE_KEY] = pony;                                 // straight from the game, in case this browser won't save
+  if (rider) data[RIDER_KEY] = rider;
+  const bytes = new TextEncoder().encode(JSON.stringify({ at: Date.now(), data }));
+  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return BACKUP_PREFIX + btoa(bin);
+}
+// gives back { data, pony } for a good code, or null for anything else (half-copied, typo, not a code at all)
+function readBackup(text) {
+  const code = String(text).replace(/\s+/g, '');      // messaging apps like to add line breaks
+  if (!code.startsWith(BACKUP_PREFIX)) return null;
+  try {
+    const bin = atob(code.slice(BACKUP_PREFIX.length));
+    const b = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    const p = b.data && b.data[SAVE_KEY];
+    if (!p || typeof p !== 'object' || typeof p.name !== 'string' || !p.name) return null;
+    return { data: b.data, pony: p };
+  } catch (e) { return null; }
+}
+let restoreAsked = '';   // the code you've already been warned about (press once to check, again to swap ponies)
+function openBackup(mode) {
+  const saving = mode === 'save';
+  restoreAsked = '';
+  $('backupSave').hidden = !saving; $('backupLoad').hidden = saving;
+  $('backupTitle').textContent = saving ? 'Backup code' : 'Use a backup code';
+  $('backupMsg').textContent = '';
+  $('backupRestore').textContent = 'Bring my pony back';
+  if (saving) {
+    $('backupWho').textContent = 'This code has ' + pony.name + ', your rider, everything from the shop and your scores in it.';
+    $('backupOut').value = makeBackup(); $('backupOut').scrollTop = 0;
+  } else $('backupIn').value = '';
+  $('backupSwap').textContent = saving ? 'Got a code from another phone? Use it here' : 'Make a backup code instead';
+  $('backupSwap').hidden = !saving && !pony;              // nothing to back up yet
+  $('backupShare').hidden = !navigator.share;
+  if (!$('backupDlg').open) $('backupDlg').showModal();
+}
+$('backupBtn').addEventListener('click', () => { if (pony) openBackup('save'); });
+$('restoreBtn').addEventListener('click', () => openBackup('load'));
+$('backupSwap').addEventListener('click', () => openBackup($('backupSave').hidden ? 'save' : 'load'));
+$('backupClose').addEventListener('click', () => $('backupDlg').close());
+$('backupCopy').addEventListener('click', async () => {
+  const box = $('backupOut'); box.focus(); box.select();
+  let copied = false;
+  try { await navigator.clipboard.writeText(box.value); copied = true; }
+  catch (e) { try { copied = document.execCommand('copy'); } catch (e2) {} }
+  $('backupMsg').textContent = copied ? 'Copied! Now paste it somewhere safe.' : 'Press and hold the code, then choose Copy.';
+});
+$('backupShare').addEventListener('click', () => {
+  navigator.share({ title: 'My Pony Pals backup', text: $('backupOut').value }).catch(() => {});
+});
+$('backupRestore').addEventListener('click', () => {
+  const code = $('backupIn').value.replace(/\s+/g, '');
+  const b = readBackup(code);
+  if (!b) { restoreAsked = ''; $('backupMsg').textContent = 'That code doesn\'t look right. Check you copied all of it.'; return; }
+  if (pony && restoreAsked !== code) {                    // don't swap ponies by accident
+    restoreAsked = code;
+    $('backupMsg').textContent = 'This swaps ' + pony.name + ' for ' + b.pony.name + ' from the code.';
+    $('backupRestore').textContent = 'Yes, bring back ' + b.pony.name;
+    return;
+  }
+  pony = null;                                            // stop the every-second save writing the old pony back
+  try {
+    backupKeys().forEach(k => localStorage.removeItem(k));
+    Object.entries(b.data).forEach(([k, v]) => { if (k.startsWith('pony-') && v != null) localStorage.setItem(k, JSON.stringify(v)); });
+  } catch (e) { $('backupMsg').textContent = 'Sorry, this browser won\'t let the game save.'; return; }
+  location.reload();                                      // start again with the pony from the code
 });
 
 /* ============================================================
@@ -2769,6 +2875,14 @@ function helpText() {
   <p>Time keeps passing, but slower (${Math.round(AWAY_SPEED * 100)}% speed). The bars go down and poos can pile up
   (up to ${MAX_POOS}), so check on your pony every day!</p>
   <p>Your pony is saved in <b>this</b> web browser on <b>this</b> device. On a different computer or tablet you'd start a new pony.</p>
+
+  <h3>Backup codes</h3>
+  <p>Press <b>Backup</b> (at the bottom, next to Start over) to get a backup code. It has your pony, your rider,
+  everything from the shop and your scores inside it. Keep it somewhere safe, like a message to yourself.</p>
+  <p>On a new phone or browser, tap <b>Use a backup code</b> on the adopt screen and paste it in. Your pony comes
+  back just as it was when you made the code, so make a fresh one now and then.</p>
+  <p>On an iPhone or iPad, add the game to your Home Screen (Share, then <b>Add to Home Screen</b>) and always open it
+  from there, so your pony is kept safe.</p>
 
   <h3>Top tips</h3>
   <div class="tip">

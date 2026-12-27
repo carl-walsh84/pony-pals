@@ -102,18 +102,29 @@ export class Game {
   }
 }
 
-export const test = base.extend<{ game: Game }>({
+/** Get a page ready for the game: offline fonts, a controllable Math.random, and the fake clock. */
+export async function gameOn(page: Page) {
+  // keep the tests offline and fast: no Google Fonts
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+  // a controllable Math.random (see Game.forceRandom)
+  await page.addInitScript(() => {
+    const real = Math.random.bind(Math);
+    (window as any).__rnd = (window as any).__rnd ?? null;
+    Math.random = () => (typeof (window as any).__rnd === 'number' ? (window as any).__rnd : real());
+  });
+  await page.clock.install({ time: START });
+  return new Game(page);
+}
+
+export const test = base.extend<{ game: Game; otherPhone: Game }>({
   game: async ({ page }, use) => {
-    // keep the tests offline and fast: no Google Fonts
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
-    // a controllable Math.random (see Game.forceRandom)
-    await page.addInitScript(() => {
-      const real = Math.random.bind(Math);
-      (window as any).__rnd = (window as any).__rnd ?? null;
-      Math.random = () => (typeof (window as any).__rnd === 'number' ? (window as any).__rnd : real());
-    });
-    await page.clock.install({ time: START });
-    await use(new Game(page));
+    await use(await gameOn(page));
+  },
+  /** A second, completely separate browser (nothing saved in it), like picking up a different phone. */
+  otherPhone: async ({ browser, baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor }, use) => {
+    const context = await browser.newContext({ baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor });
+    await use(await gameOn(await context.newPage()));
+    await context.close();
   },
 });
 
